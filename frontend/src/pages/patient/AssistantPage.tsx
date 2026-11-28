@@ -104,7 +104,9 @@ export const PatientAssistantPage: React.FC = () => {
         setQuickReplies((response as any).quick_replies);
       }
     } catch (err: any) {
-      toast.error('AI assistant service encountered an error.');
+      console.error('AI assistant error:', err);
+      const detail = err.response?.data?.detail || err.message || 'AI assistant service encountered an error.';
+      toast.error(detail);
     } finally {
       setIsTyping(false);
     }
