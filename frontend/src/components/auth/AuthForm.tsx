@@ -106,7 +106,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode, onToggleMode }) => {
         particleCount: 75,
         spread: 60,
         origin: { y: 0.7 },
-        colors: ['#00A896', '#008C7D', '#FBBF24', '#FFFFFF'],
+        colors: ['#00A896', '#002B4C', '#62D2C3', '#FFFFFF'],
       });
     } catch {}
   };
@@ -287,10 +287,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode, onToggleMode }) => {
           >
             {/* Heading & Subtitle */}
             <motion.div variants={itemVariants} className="space-y-1.5">
-              <h2 className="text-3xl font-extrabold font-heading text-[#1F2937] tracking-tight">
+              <h2 className="text-3xl font-extrabold font-heading text-[#002B4C] tracking-tight">
                 Welcome back
               </h2>
-              <p className="text-sm text-[#6B7280]">
+              <p className="text-sm text-slate-500">
                 Sign in to manage appointments, track clinic queues, and consult doctors.
               </p>
             </motion.div>
@@ -306,8 +306,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode, onToggleMode }) => {
 
             {/* Divider */}
             <motion.div variants={itemVariants} className="relative flex items-center justify-center">
-              <div className="w-full border-t border-gray-200" />
-              <span className="absolute px-3 bg-white text-xs font-semibold text-gray-400 uppercase tracking-widest">
+              <div className="w-full border-t border-slate-200" />
+              <span className="absolute px-3 bg-white text-xs font-semibold text-slate-400 uppercase tracking-widest">
                 or sign in with email
               </span>
             </motion.div>
@@ -350,7 +350,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode, onToggleMode }) => {
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.98 }}
                 disabled={submitting}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#00A896] to-[#008C7D] text-white font-bold text-sm shadow-[0_4px_16px_rgba(249,115,22,0.28)] hover:shadow-[0_8px_24px_rgba(249,115,22,0.4)] active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:pointer-events-none"
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#00A896] to-[#008C7D] hover:from-[#008C7D] hover:to-[#006E62] text-white font-bold text-sm shadow-[0_4px_16px_rgba(0,168,150,0.25)] hover:shadow-[0_8px_24px_rgba(0,168,150,0.35)] active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:pointer-events-none"
               >
                 {submitting ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -380,10 +380,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode, onToggleMode }) => {
           >
             {/* Heading & Subtitle */}
             <motion.div variants={itemVariants} className="space-y-1.5">
-              <h2 className="text-3xl font-extrabold font-heading text-[#1F2937] tracking-tight">
+              <h2 className="text-3xl font-extrabold font-heading text-[#002B4C] tracking-tight">
                 Create Patient Account
               </h2>
-              <p className="text-sm text-[#6B7280]">
+              <p className="text-sm text-slate-500">
                 Experience autonomous AI health booking with zero waiting room hassle.
               </p>
             </motion.div>
@@ -391,7 +391,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode, onToggleMode }) => {
             {/* Role Notice */}
             <motion.div
               variants={itemVariants}
-              className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-2.5 text-xs text-amber-900 leading-snug"
+              className="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/70 flex items-start gap-2.5 text-xs text-slate-700 leading-snug"
             >
               <HeartHandshake className="w-4 h-4 text-[#00A896] shrink-0 mt-0.5" />
               <span>
@@ -410,8 +410,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode, onToggleMode }) => {
 
             {/* Divider */}
             <motion.div variants={itemVariants} className="relative flex items-center justify-center">
-              <div className="w-full border-t border-gray-200" />
-              <span className="absolute px-3 bg-white text-xs font-semibold text-gray-400 uppercase tracking-widest">
+              <div className="w-full border-t border-slate-200" />
+              <span className="absolute px-3 bg-white text-xs font-semibold text-slate-400 uppercase tracking-widest">
                 or with email
               </span>
             </motion.div>
@@ -463,10 +463,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode, onToggleMode }) => {
 
               {/* Terms Checkbox */}
               <div className="pt-1">
-                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-[#6B7280]">
+                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-500">
                   <input
                     type="checkbox"
-                    className="mt-0.5 w-4 h-4 rounded text-[#00A896] focus:ring-[#00A896] border-[#CCF2ED]"
+                    className="mt-0.5 w-4 h-4 rounded text-[#00A896] focus:ring-[#00A896] border-slate-300"
                     {...registerSignup('terms')}
                   />
                   <span>
@@ -489,7 +489,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode, onToggleMode }) => {
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.98 }}
                 disabled={submitting}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#00A896] to-[#008C7D] text-white font-bold text-sm shadow-[0_4px_16px_rgba(249,115,22,0.28)] hover:shadow-[0_8px_24px_rgba(249,115,22,0.4)] active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:pointer-events-none"
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#00A896] to-[#008C7D] hover:from-[#008C7D] hover:to-[#006E62] text-white font-bold text-sm shadow-[0_4px_16px_rgba(0,168,150,0.25)] hover:shadow-[0_8px_24px_rgba(0,168,150,0.35)] active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:pointer-events-none"
               >
                 {submitting ? (
                   <Loader2 className="w-5 h-5 animate-spin" />

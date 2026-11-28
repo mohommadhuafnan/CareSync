@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Bot, Sparkles, ChevronLeft, ChevronRight, HeartPulse, ShieldCheck, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -78,10 +78,10 @@ export const HeroSlider: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-3xl sm:text-5xl lg:text-6xl font-extrabold font-heading tracking-tight leading-[1.12]"
+            className="text-3xl sm:text-5xl lg:text-6xl font-extrabold font-heading tracking-tight leading-[1.14] text-white"
           >
-            {SLIDES[currentSlide].title} <br />
-            <span className="text-amber-300 bg-gradient-to-r from-[#62D2C3] via-teal-200 to-white bg-clip-text text-transparent">
+            <span className="text-white block sm:inline drop-shadow-sm">{SLIDES[currentSlide].title}</span>{' '}
+            <span className="block mt-1 sm:mt-2 bg-gradient-to-r from-[#62D2C3] via-teal-200 to-white bg-clip-text text-transparent">
               {SLIDES[currentSlide].highlight}
             </span>
           </motion.h1>
@@ -163,25 +163,35 @@ export const HeroSlider: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-teal-50/80 border border-teal-200 p-4 rounded-2xl rounded-tl-none mr-4 space-y-2.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-primary-deep flex items-center gap-1.5">
+              <div className="bg-gradient-to-b from-teal-50/95 to-white border border-teal-200/90 p-4 rounded-2xl rounded-tl-none mr-4 shadow-sm space-y-3">
+                {/* Orchestration Telemetry Header */}
+                <div className="flex items-center justify-between pb-2.5 border-b border-teal-100/80">
+                  <span className="font-bold text-primary-deep text-[11px] flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-primary" />
-                    Multi-Agent Orchestration Done (284ms)
+                    Multi-Agent Orchestrated (284ms)
                   </span>
-                  <span className="text-[10px] text-muted">Token #6 Reserved</span>
+                  <span className="text-[10px] font-bold text-teal-800 bg-teal-100/80 px-2 py-0.5 rounded-md">
+                    Token #6 Reserved
+                  </span>
                 </div>
 
-                <div className="p-3 bg-white rounded-xl border border-teal-100 space-y-1">
+                {/* Unified Doctor & Slot Info */}
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-ink">Dr. Anura Bandara</span>
-                    <span className="text-xs font-bold text-emerald-600">Rs. 4,500 LKR</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-bold text-xs text-ink">Dr. Anura Bandara</span>
+                      <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">Verified</span>
+                    </div>
+                    <span className="text-xs font-extrabold text-emerald-600">Rs. 4,500 LKR</span>
                   </div>
-                  <p className="text-[11px] text-muted">Senior Consultant Cardiologist • Room 204</p>
-                  <div className="flex items-center gap-3 text-[10px] font-medium pt-1 text-slate-600">
-                    <span>Slot: <strong>04:30 PM</strong></span>
-                    <span>•</span>
-                    <span className="text-primary-deep font-bold">Est. Wait: 14 mins</span>
+                  <p className="text-[11px] text-slate-600">Senior Consultant Cardiologist • Room 204</p>
+                  <div className="flex items-center gap-2 pt-1 text-[11px]">
+                    <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-medium text-[10px] shadow-2xs">
+                      Slot: <strong className="text-ink">04:30 PM</strong>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-emerald-800 font-bold text-[10px]">
+                      Est. Wait: 14 mins
+                    </span>
                   </div>
                 </div>
               </div>

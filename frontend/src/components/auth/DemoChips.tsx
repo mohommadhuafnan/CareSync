@@ -52,13 +52,13 @@ export const DemoChips: React.FC<DemoChipsProps> = ({ onSelect, loadingRole }) =
   ];
 
   return (
-    <div className="space-y-2 pt-3 border-t border-teal-100/80">
-      <div className="flex items-center justify-between text-xs font-semibold text-[#6B7280]">
+    <div className="space-y-2 pt-3 border-t border-slate-100">
+      <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
         <div className="flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-[#00A896]" />
           <span>Quick 1-Click Demo Logins:</span>
         </div>
-        <span className="text-[10px] text-gray-400">Pre-seeded accounts</span>
+        <span className="text-[10px] text-slate-400">Pre-seeded accounts</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -75,7 +75,7 @@ export const DemoChips: React.FC<DemoChipsProps> = ({ onSelect, loadingRole }) =
               className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:border-[#00A896] ${account.badgeCol} disabled:opacity-50`}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="p-1 rounded-md bg-white shadow-2xs shrink-0">
+                <span className="p-1 rounded-md bg-white border border-slate-100 shadow-2xs shrink-0">
                   {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00A896]" /> : account.icon}
                 </span>
                 <span className="text-[10px] uppercase font-black tracking-wider opacity-70">
@@ -83,8 +83,8 @@ export const DemoChips: React.FC<DemoChipsProps> = ({ onSelect, loadingRole }) =
                 </span>
               </div>
               <div className="mt-1.5 leading-tight">
-                <div className="text-xs font-bold text-[#1F2937] truncate">{account.label}</div>
-                <div className="text-[10px] text-[#6B7280] truncate">{account.subtitle}</div>
+                <div className="text-xs font-bold text-slate-800 truncate">{account.label}</div>
+                <div className="text-[10px] text-slate-500 truncate">{account.subtitle}</div>
               </div>
             </motion.button>
           );

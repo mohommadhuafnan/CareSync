@@ -12,13 +12,13 @@ export const AuthShell: React.FC<AuthShellProps> = ({ mode, onToggleMode }) => {
   const isLogin = mode === 'login';
 
   return (
-    <div className="relative min-h-screen w-full bg-[#FFFBF7] flex items-center justify-center p-0 lg:p-6 overflow-x-hidden">
+    <div className="relative min-h-screen w-full bg-[#F8FAFC] flex items-center justify-center p-0 lg:p-6 overflow-x-hidden">
       {/* Background Soft Glows */}
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-teal-200/30 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[450px] h-[450px] bg-amber-100/40 rounded-full blur-[90px] pointer-events-none" />
+      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[#00A896]/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 w-[450px] h-[450px] bg-[#62D2C3]/10 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Main Container Card */}
-      <div className="relative w-full max-w-6xl min-h-screen lg:min-h-[720px] lg:h-[760px] bg-white lg:rounded-[36px] shadow-[0_20px_70px_rgba(249,115,22,0.1)] border border-[#CCF2ED]/60 overflow-hidden flex flex-col lg:flex-row">
+      <div className="relative w-full max-w-6xl min-h-screen lg:min-h-[720px] lg:h-[760px] bg-white lg:rounded-[36px] shadow-[0_20px_60px_-15px_rgba(0,43,76,0.1)] border border-slate-200/80 overflow-hidden flex flex-col lg:flex-row">
         {/* Desktop Split Screen */}
         <div className="hidden lg:relative lg:flex w-full h-full">
           {/* Glass Panel Side */}

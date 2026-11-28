@@ -51,20 +51,20 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({ mode, onToggleMode, isCo
   // Compact Mobile Header
   if (isCompactMobile) {
     return (
-      <div className="relative w-full p-6 text-white overflow-hidden bg-gradient-to-br from-[#00A896] via-[#14B8A6] to-[#FBBF24]">
+      <div className="relative w-full p-6 text-white overflow-hidden bg-gradient-to-br from-[#002B4C] via-[#004D5A] to-[#00A896]">
         <ParticleField />
         <div className="relative z-10 flex items-center justify-between">
           <Logo white size="sm" showTagline />
           <button
             type="button"
             onClick={onToggleMode}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-[#00A896] hover:bg-teal-50 active:scale-95 shadow-md transition-all"
+            className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-[#002B4C] hover:bg-slate-50 active:scale-95 shadow-md transition-all"
           >
             {mode === 'login' ? 'Sign Up' : 'Sign In'}
           </button>
         </div>
         <div className="relative z-10 mt-4 space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-amber-100">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-200">
             One Conversation. Complete Healthcare Coordination.
           </p>
         </div>
@@ -77,14 +77,14 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({ mode, onToggleMode, isCo
     <div
       ref={panelRef}
       onMouseMove={handleMouseMove}
-      className="relative w-full h-full flex flex-col justify-between p-8 xl:p-10 text-white overflow-hidden select-none bg-gradient-to-br from-[#00A896] via-[#14B8A6] to-[#FBBF24]"
+      className="relative w-full h-full flex flex-col justify-between p-8 xl:p-10 text-white overflow-hidden select-none bg-gradient-to-br from-[#002B4C] via-[#004D5A] to-[#00A896]"
     >
       {/* Dynamic ambient particles */}
       <ParticleField />
 
       {/* Cursor spotlight */}
       <motion.div
-        className="pointer-events-none absolute w-[360px] h-[360px] rounded-full blur-3xl opacity-35 bg-radial from-white via-amber-200/30 to-transparent -translate-x-1/2 -translate-y-1/2"
+        className="pointer-events-none absolute w-[360px] h-[360px] rounded-full blur-3xl opacity-35 bg-radial from-white/30 via-cyan-300/15 to-transparent -translate-x-1/2 -translate-y-1/2"
         style={{
           left: springX,
           top: springY,
@@ -92,14 +92,14 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({ mode, onToggleMode, isCo
       />
 
       {/* Decorative ambient glowing orbs */}
-      <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-white/15 blur-2xl pointer-events-none" />
-      <div className="absolute -bottom-16 -right-16 w-72 h-72 rounded-full bg-amber-400/25 blur-3xl pointer-events-none" />
+      <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+      <div className="absolute -bottom-16 -right-16 w-72 h-72 rounded-full bg-[#62D2C3]/20 blur-3xl pointer-events-none" />
 
       {/* Top Header */}
       <div className="relative z-10 flex items-center justify-between">
         <Logo white size="md" showTagline />
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold text-teal-50 shadow-sm">
-          <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-white shadow-sm">
+          <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
           <span>CareSync 2.0</span>
         </div>
       </div>
@@ -110,7 +110,7 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({ mode, onToggleMode, isCo
         className="relative z-10 my-4 space-y-4"
       >
         <div className="space-y-2">
-          <div className="inline-block px-3 py-0.5 rounded-full bg-black/10 backdrop-blur-md border border-white/20 text-[11px] font-bold uppercase tracking-wider text-amber-100">
+          <div className="inline-block px-3 py-0.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-bold uppercase tracking-wider text-cyan-200">
             Intelligent Clinic Coordination
           </div>
           <h1 className="text-2xl xl:text-3xl font-black font-heading leading-tight tracking-tight text-white drop-shadow-sm">
@@ -131,9 +131,9 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({ mode, onToggleMode, isCo
                 initial={{ opacity: 0, x: -12 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 + idx * 0.07, duration: 0.3 }}
-                className="group flex items-start gap-3 p-3 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 shadow-sm hover:bg-white/20 transition-all duration-300"
+                className="group flex items-start gap-3 p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-sm hover:bg-white/15 transition-all duration-300"
               >
-                <div className="p-1.5 rounded-xl bg-white/25 border border-white/30 text-white shrink-0 group-hover:scale-105 transition-all duration-300">
+                <div className="p-1.5 rounded-xl bg-white/15 border border-white/20 text-cyan-200 shrink-0 group-hover:scale-105 transition-all duration-300">
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="space-y-0.5">
@@ -147,14 +147,14 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({ mode, onToggleMode, isCo
       </motion.div>
 
       {/* Bottom Mode Switcher Pill */}
-      <div className="relative z-10 pt-3 border-t border-white/20 flex items-center justify-between gap-3 text-xs">
+      <div className="relative z-10 pt-3 border-t border-white/15 flex items-center justify-between gap-3 text-xs">
         <div className="text-teal-100 font-medium text-[11px]">
           {mode === 'login' ? "Don't have a patient account yet?" : 'Already registered with CareSync?'}
         </div>
         <button
           type="button"
           onClick={onToggleMode}
-          className="px-4 py-2 rounded-xl font-bold bg-white text-[#00A896] hover:bg-teal-50 active:scale-95 shadow-md shadow-teal-950/15 transition-all duration-200 text-xs shrink-0"
+          className="px-4 py-2 rounded-xl font-bold bg-white text-[#002B4C] hover:bg-slate-50 hover:text-[#00A896] active:scale-95 shadow-md shadow-black/10 transition-all duration-200 text-xs shrink-0"
         >
           {mode === 'login' ? 'Create Free Account' : 'Sign In Instead'}
         </button>

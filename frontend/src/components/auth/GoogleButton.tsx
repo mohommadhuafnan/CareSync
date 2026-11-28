@@ -20,7 +20,7 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
       disabled={loading}
-      className="relative w-full flex items-center justify-center gap-3 px-5 py-3 rounded-2xl bg-white border border-[#CCF2ED] text-[#1F2937] font-bold text-sm shadow-[0_2px_8px_rgba(249,115,22,0.06)] hover:shadow-[0_8px_20px_rgba(249,115,22,0.18)] hover:border-[#00A896] active:scale-[0.99] transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none group"
+      className="relative w-full flex items-center justify-center gap-3 px-5 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm shadow-xs hover:shadow hover:border-slate-300 hover:bg-slate-50 active:scale-[0.99] transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none group"
     >
       {loading ? (
         <Loader2 className="w-5 h-5 animate-spin text-[#00A896]" />

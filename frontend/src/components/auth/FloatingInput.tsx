@@ -25,14 +25,14 @@ export const FloatingInput = forwardRef<HTMLInputElement, FloatingInputProps>(
           transition={{ duration: 0.3 }}
           className="relative w-full"
         >
-          {/* Neumorphic Input Wrapper */}
+          {/* Input Wrapper */}
           <div
-            className={`relative flex items-center rounded-2xl transition-all duration-200 border bg-[#E6F7F5]/70 backdrop-blur-sm ${
+            className={`relative flex items-center rounded-2xl transition-all duration-200 border ${
               error
-                ? 'border-red-400 ring-2 ring-red-100 shadow-[inset_0_2px_4px_rgba(239,68,68,0.06)]'
+                ? 'border-red-400 ring-4 ring-red-500/10 bg-red-50/20'
                 : isFocused
-                ? 'border-[#00A896] ring-3 ring-teal-500/15 shadow-[0_4px_16px_rgba(249,115,22,0.12),inset_0_1px_2px_rgba(0,0,0,0.03)] bg-white'
-                : 'border-[#CCF2ED]/80 shadow-[0_2px_8px_rgba(249,115,22,0.04),inset_0_1px_2px_rgba(255,255,255,0.8)] hover:border-[#00A896]/50'
+                ? 'border-[#00A896] ring-4 ring-teal-500/10 bg-white shadow-xs'
+                : 'border-slate-200 bg-slate-50/70 hover:bg-slate-50 hover:border-slate-300'
             }`}
           >
             {/* Left Icon */}
