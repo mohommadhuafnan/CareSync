@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   Bot,
   Search,
@@ -21,7 +21,7 @@ const FEATURES = [
   },
   {
     title: 'Specialist Doctor Directory',
-    desc: 'Instant search across top consultants at all 6 Asiri Health hospitals.',
+    desc: 'Instant search across top consultants at all 6 Asiri Hospital hospitals.',
     icon: Search,
     link: '/patient/doctors',
   },
@@ -68,7 +68,7 @@ export const FeaturesGrid: React.FC = () => {
     <section id="features" className="py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-14">
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <span className="text-xs font-bold text-primary tracking-widest uppercase bg-primary-tint px-3 py-1 rounded-full border border-border-orange">
+          <span className="text-xs font-bold text-primary tracking-widest uppercase bg-primary-tint px-3 py-1 rounded-full border border-teal-200">
             Comprehensive Capabilities
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-ink">
@@ -115,3 +115,5 @@ export const FeaturesGrid: React.FC = () => {
     </section>
   );
 };
+
+

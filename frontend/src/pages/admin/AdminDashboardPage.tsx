@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { StatCard } from '@/components/common/StatCard';
 import { MOCK_ADMIN_DASHBOARD, MOCK_ADMIN_INSIGHTS } from '@/api/mock';
 import {
@@ -100,7 +100,7 @@ export const AdminDashboardPage: React.FC = () => {
       {/* 2 Interactive Recharts Charts (Hourly Load & Dept Wait Times) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Hourly Outpatient Load Area Chart */}
-        <div className="lg:col-span-7 bg-white p-6 rounded-3xl border border-orange-100 shadow-sm space-y-4">
+        <div className="lg:col-span-7 bg-white p-6 rounded-3xl border border-teal-100 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-bold font-heading text-ink">Hourly Outpatient Load</h3>
@@ -116,8 +116,8 @@ export const AdminDashboardPage: React.FC = () => {
               <AreaChart data={hourly_load} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorLoad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#F97316" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="#F97316" stopOpacity={0.05} />
+                    <stop offset="5%" stopColor="#00A896" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="#00A896" stopOpacity={0.05} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
@@ -127,7 +127,7 @@ export const AdminDashboardPage: React.FC = () => {
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
                     borderRadius: '12px',
-                    borderColor: '#FED7AA',
+                    borderColor: '#CCF2ED',
                     boxShadow: '0 4px 12px rgba(249, 115, 22, 0.1)',
                     fontSize: '12px',
                   }}
@@ -136,7 +136,7 @@ export const AdminDashboardPage: React.FC = () => {
                   type="monotone"
                   dataKey="count"
                   name="Patients"
-                  stroke="#F97316"
+                  stroke="#00A896"
                   strokeWidth={3}
                   fillOpacity={1}
                   fill="url(#colorLoad)"
@@ -147,7 +147,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {/* Wait Time by Department Bar Chart */}
-        <div className="lg:col-span-5 bg-white p-6 rounded-3xl border border-orange-100 shadow-sm space-y-4">
+        <div className="lg:col-span-5 bg-white p-6 rounded-3xl border border-teal-100 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-bold font-heading text-ink">Wait by Department</h3>
@@ -166,11 +166,11 @@ export const AdminDashboardPage: React.FC = () => {
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
                     borderRadius: '12px',
-                    borderColor: '#FED7AA',
+                    borderColor: '#CCF2ED',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="avg_wait" name="Avg Wait (min)" fill="#FB923C" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="avg_wait" name="Avg Wait (min)" fill="#14B8A6" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -178,10 +178,10 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* Gemini AI Operational Insights Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-white via-primary-tint/30 to-orange-50/50 border-2 border-border-orange shadow-orange-soft space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-orange-200">
+      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-white via-primary-tint/30 to-teal-50/50 border-2 border-teal-200 shadow-teal-soft space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-teal-200">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-md shadow-orange-500/25">
+            <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-md shadow-teal-500/25">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -193,7 +193,7 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold px-3 py-1 rounded-full bg-white text-primary-deep border border-border-orange shadow-sm">
+            <span className="text-xs font-bold px-3 py-1 rounded-full bg-white text-primary-deep border border-teal-200 shadow-sm">
               ✨ Powered by Gemini
             </span>
           </div>
@@ -205,7 +205,7 @@ export const AdminDashboardPage: React.FC = () => {
             return (
               <div
                 key={idx}
-                className="p-5 rounded-2xl bg-white border border-orange-100 shadow-sm space-y-3 flex flex-col justify-between"
+                className="p-5 rounded-2xl bg-white border border-teal-100 shadow-sm space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -228,7 +228,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <p className="text-xs text-slate-600 leading-relaxed">{insight.detail}</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-primary-tint/70 border border-orange-200/80 text-xs text-primary-deep font-medium">
+                <div className="p-3 rounded-xl bg-primary-tint/70 border border-teal-200/80 text-xs text-primary-deep font-medium">
                   <strong className="block text-[11px] text-slate-800 uppercase tracking-wider mb-0.5">
                     Recommended AI Action:
                   </strong>
@@ -242,3 +242,5 @@ export const AdminDashboardPage: React.FC = () => {
     </div>
   );
 };
+
+

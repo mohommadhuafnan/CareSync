@@ -2,7 +2,7 @@ import time
 import logging
 import httpx
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, Response, status
+from fastapi import FastAPI, Request, Response, status, Depends
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -21,7 +21,12 @@ from app.routers.public import router as public_router
 from app.routers.appointments import router as appointments_router
 from app.routers.notifications import router as notifications_router
 from app.routers.ai import router as ai_router
+from app.routers.doctor import router as doctor_router
+from app.routers.admin import router as admin_router
+from app.routers.super_admin import router as super_admin_router, get_super_system_health
+from app.routers.family import router as family_router
 from app.routers.ws import router as ws_router
+from app.security import require_roles
 
 # Configure logging
 logging.basicConfig(
@@ -205,7 +210,16 @@ api_router.include_router(public_router)
 api_router.include_router(appointments_router)
 api_router.include_router(notifications_router)
 api_router.include_router(ai_router)
+api_router.include_router(doctor_router)
+api_router.include_router(admin_router)
+api_router.include_router(super_admin_router)
+api_router.include_router(family_router)
 
 # Mount API & WebSockets
 app.include_router(api_router)
 app.include_router(ws_router)
+
+# Super Admin Direct Health Endpoint (per spec /super/system-health)
+@app.get("/super/system-health", tags=["Super Admin"])
+async def root_super_system_health(current_user: dict = Depends(require_roles("super_admin"))):
+    return await get_super_system_health(current_user=current_user)

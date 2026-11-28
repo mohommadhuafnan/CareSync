@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, Stethoscope, User, ArrowRight, Bot } from 'lucide-react';
 
@@ -40,7 +40,7 @@ export const DoctorSearchBar: React.FC = () => {
 
   return (
     <section id="doctor-search" className="relative z-30 -mt-12 max-w-7xl mx-auto px-4 sm:px-8">
-      <div className="bg-white rounded-3xl shadow-xl shadow-slate-900/10 border border-orange-100 p-6 lg:p-8">
+      <div className="bg-white rounded-3xl shadow-xl shadow-slate-900/10 border border-teal-100 p-6 lg:p-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-slate-100 gap-3">
           <div>
             <h3 className="text-lg font-bold font-heading text-ink flex items-center gap-2">
@@ -48,13 +48,13 @@ export const DoctorSearchBar: React.FC = () => {
               <span>Doctor Appointment & Live Queue Reservation</span>
             </h3>
             <p className="text-xs text-muted">
-              Search top consultants across the Asiri Health Network or let AI coordinate your visit.
+              Search top consultants across the Asiri Hospital Network or let AI coordinate your visit.
             </p>
           </div>
 
           <button
             onClick={handleAICoordinate}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary-tint text-primary-deep border border-border-orange hover:bg-orange-100 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary-tint text-primary-deep border border-teal-200 hover:bg-teal-100 transition-colors"
           >
             <Bot className="w-4 h-4 text-primary" />
             <span>Use AI Smart Match</span>
@@ -118,7 +118,7 @@ export const DoctorSearchBar: React.FC = () => {
           <div>
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-orange-500/25 hover:bg-primary-hover hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-teal-500/25 hover:bg-primary-hover hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
             >
               <span>Search Appointments</span>
               <ArrowRight className="w-4 h-4" />
@@ -129,3 +129,5 @@ export const DoctorSearchBar: React.FC = () => {
     </section>
   );
 };
+
+

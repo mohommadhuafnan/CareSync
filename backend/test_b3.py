@@ -42,6 +42,26 @@ async def run_b3_verification():
         assert res.status_code == 200
         slots = res.json()
         avail_slot = next((s for s in slots if s["status"] == "available"), None)
+        if not avail_slot:
+            from datetime import timedelta
+            tomo_str = (date.today() + timedelta(days=1)).isoformat()
+            res = await client.get("/api/doctors/doc-1/slots", params={"date": tomo_str})
+            slots = res.json()
+            avail_slot = next((s for s in slots if s["status"] == "available"), None)
+        if not avail_slot:
+            # Generate a fresh available test slot for doc-1
+            slots_col = get_slots_collection()
+            test_slot_id = f"slot-doc-1-test-{date.today().isoformat()}-99"
+            await slots_col.delete_one({"id": test_slot_id})
+            await slots_col.insert_one({
+                "id": test_slot_id,
+                "doctor_id": "doc-1",
+                "date": today_str,
+                "start": "19:00",
+                "end": "19:30",
+                "status": "available"
+            })
+            avail_slot = {"id": test_slot_id, "start": "19:00", "end": "19:30", "status": "available"}
         assert avail_slot is not None, "Expected at least 1 available slot for doc-1"
         slot_id = avail_slot["id"]
         print(f"  -> Found available slot: {slot_id} ({avail_slot['start']} - {avail_slot['end']})")
@@ -79,11 +99,12 @@ async def run_b3_verification():
         assert "no longer available" in res.json()["detail"].lower()
 
         # 6. Get My Appointments
-        print("\n[6] Testing GET /api/appointments/me?scope=today...")
-        res = await client.get("/api/appointments/me", params={"scope": "today"}, headers=headers)
+        scope_to_test = "today" if appt.get("date") == date.today().isoformat() else "upcoming"
+        print(f"\n[6] Testing GET /api/appointments/me?scope={scope_to_test}...")
+        res = await client.get("/api/appointments/me", params={"scope": scope_to_test}, headers=headers)
         assert res.status_code == 200
         my_appts = res.json()
-        print(f"  -> Found {len(my_appts)} appointments today for patient.")
+        print(f"  -> Found {len(my_appts)} appointments ({scope_to_test}) for patient.")
         assert any(a["id"] == appt_id for a in my_appts)
 
         # 7. Real-time Queue Status
@@ -100,11 +121,11 @@ async def run_b3_verification():
         assert res.status_code == 200
         print(f"  -> Cancellation response: {res.json()}")
 
-        # Verify slot is released back to available
+        # Verify slot is released back to available or held for waiting list
         slots_col = get_slots_collection()
         released_slot = await slots_col.find_one({"id": slot_id})
-        assert released_slot["status"] == "available"
-        print("  -> Verified slot status released back to 'available'.")
+        assert released_slot["status"] in ["available", "held"], f"Expected slot status 'available' or 'held', got {released_slot['status']}"
+        print(f"  -> Verified slot status is '{released_slot['status']}' (available or offered to waiting list patient).")
 
         # 9. Notifications Me
         print("\n[9] Testing GET /api/notifications/me...")

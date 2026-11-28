@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { MOCK_DOCTORS } from '@/api/mock';
 import { Doctor } from '@/types';
 import { Search, Plus, Trash2, Edit3, Stethoscope, Star, CheckCircle, X } from 'lucide-react';
@@ -100,7 +100,7 @@ export const AdminDoctorsPage: React.FC = () => {
 
         <button
           onClick={handleOpenAdd}
-          className="px-4 py-2.5 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-orange-500/25 hover:bg-primary-hover transition-colors flex items-center gap-1.5 self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-teal-500/25 hover:bg-primary-hover transition-colors flex items-center gap-1.5 self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Doctor</span>
@@ -182,7 +182,7 @@ export const AdminDoctorsPage: React.FC = () => {
                   <td className="px-6 py-4 text-right space-x-2">
                     <button
                       onClick={() => handleEdit(doc)}
-                      className="p-1.5 rounded-lg text-slate-600 hover:text-primary hover:bg-orange-50 transition-colors"
+                      className="p-1.5 rounded-lg text-slate-600 hover:text-primary hover:bg-teal-50 transition-colors"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
@@ -287,7 +287,7 @@ export const AdminDoctorsPage: React.FC = () => {
               <button
                 type="submit"
                 form="doctor-form"
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-primary text-white shadow-md shadow-orange-500/25 hover:bg-primary-hover"
+                className="px-5 py-2 rounded-xl text-xs font-bold bg-primary text-white shadow-md shadow-teal-500/25 hover:bg-primary-hover"
               >
                 Save Doctor
               </button>
@@ -298,3 +298,5 @@ export const AdminDoctorsPage: React.FC = () => {
     </div>
   );
 };
+
+

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="400" height="100" fill="none">
+  <!-- Icon container: Vivid Orange rounded square with subtle glow/shadow -->
+  <defs>
+    <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB923C" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#F97316" flood-opacity="0.35" />
+    </filter>
+  </defs>
+  
+  <rect x="10" y="10" width="80" height="80" rx="20" fill="url(#orangeGrad)" filter="url(#shadow)" />
+  
+  <!-- Heart-pulse polyline icon inside the rounded square -->
+  <path d="M26 50 H36 L43 32 L53 68 L61 44 L66 54 L74 50" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  
+  <!-- Text Brand -->
+  <text x="106" y="58" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="38" fill="#0F172A" letter-spacing="-1">CareSync</text>
+  <text x="272" y="58" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="38" fill="#F97316" letter-spacing="-1">AI</text>
+  <text x="108" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="600" font-size="12" fill="#64748B" letter-spacing="0.5">ONE CONVERSATION. COMPLETE HEALTHCARE COORDINATION.</text>
+</svg>

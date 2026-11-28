@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { XCircle, CheckCircle2, Clock, Zap, FileText, Smartphone } from 'lucide-react';
 
 export const BeforeAfterSection: React.FC = () => {
@@ -6,7 +6,7 @@ export const BeforeAfterSection: React.FC = () => {
     <section className="py-24 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-14">
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <span className="text-xs font-bold text-primary tracking-widest uppercase bg-primary-tint px-3 py-1 rounded-full border border-border-orange">
+          <span className="text-xs font-bold text-primary tracking-widest uppercase bg-primary-tint px-3 py-1 rounded-full border border-teal-200">
             The CareSync Advantage
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-ink">
@@ -56,12 +56,12 @@ export const BeforeAfterSection: React.FC = () => {
           </div>
 
           {/* With CareSync AI */}
-          <div className="p-8 rounded-3xl bg-gradient-to-br from-primary-tint/60 via-white to-orange-50/50 border-2 border-primary shadow-orange-soft space-y-6 relative overflow-hidden">
+          <div className="p-8 rounded-3xl bg-gradient-to-br from-primary-tint/60 via-white to-teal-50/50 border-2 border-primary shadow-teal-soft space-y-6 relative overflow-hidden">
             <div className="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
               Hackathon Solution PS-05
             </div>
 
-            <div className="flex items-center justify-between pb-4 border-b border-orange-200">
+            <div className="flex items-center justify-between pb-4 border-b border-teal-200">
               <div className="flex items-center gap-2 text-primary-deep font-bold font-heading text-lg">
                 <CheckCircle2 className="w-6 h-6 text-primary" />
                 <span>With CareSync AI</span>
@@ -100,3 +100,5 @@ export const BeforeAfterSection: React.FC = () => {
     </section>
   );
 };
+
+

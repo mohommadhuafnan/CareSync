@@ -1,25 +1,25 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Bot, Sparkles, ChevronLeft, ChevronRight, HeartPulse, ShieldCheck, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const SLIDES = [
   {
-    image: 'https://asirihealth.com/public/frontend/asiri_health/images/slider04.jpg',
+    image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1920&q=80',
     subheading: 'OFFERING THE MOST ADVANCED CLINICAL PROGRAMMES',
     title: 'Care with Compassion.',
     highlight: 'One Conversation Healthcare Coordination.',
     description: 'Autonomous multi-agent intelligence meets Sri Lanka’s premier healthcare network to cut hospital outpatient wait times by over 60%.',
   },
   {
-    image: 'https://asirihealth.com/public/frontend/asiri_health/images/slider05.jpg',
+    image: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1920&q=80',
     subheading: 'WORLD-CLASS SPECIALISTS & IMMEDIATE ACCESS',
     title: 'Zero Waiting Room Friction.',
     highlight: 'Real-Time Digital Token Tracking.',
     description: 'Book verified specialist slots at Asiri Central, Asiri Surgical, and nationwide branches with guaranteed transparent itemized quotations in LKR.',
   },
   {
-    image: 'https://asirihealth.com/public/frontend/asiri_health/images/slider06.jpg',
+    image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1920&q=80',
     subheading: 'CUTTING-EDGE DIAGNOSTICS & AI TRIAGE',
     title: 'Continuous Clinical Vigilance.',
     highlight: '7 Autonomous Medical Agents Working for You.',
@@ -53,7 +53,7 @@ export const HeroSlider: React.FC = () => {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${SLIDES[currentSlide].image})` }}
         >
-          {/* Authentic Asiri Dark Blue + Vivid Orange Gradient Overlay */}
+          {/* Authentic Asiri Dark Blue + Asiri Teal & Deep Navy Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/80 to-primary-deep/40" />
         </motion.div>
       </AnimatePresence>
@@ -67,7 +67,7 @@ export const HeroSlider: React.FC = () => {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-bold text-orange-200 tracking-wider uppercase"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-bold text-teal-200 tracking-wider uppercase"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
             <span>{SLIDES[currentSlide].subheading}</span>
@@ -81,7 +81,7 @@ export const HeroSlider: React.FC = () => {
             className="text-3xl sm:text-5xl lg:text-6xl font-extrabold font-heading tracking-tight leading-[1.12]"
           >
             {SLIDES[currentSlide].title} <br />
-            <span className="text-amber-300 bg-gradient-to-r from-amber-300 via-orange-300 to-white bg-clip-text text-transparent">
+            <span className="text-amber-300 bg-gradient-to-r from-[#62D2C3] via-teal-200 to-white bg-clip-text text-transparent">
               {SLIDES[currentSlide].highlight}
             </span>
           </motion.h1>
@@ -104,7 +104,7 @@ export const HeroSlider: React.FC = () => {
           >
             <Link
               to="/patient/assistant"
-              className="px-6 py-4 rounded-xl font-bold bg-primary text-white shadow-lg shadow-orange-600/40 hover:bg-primary-hover hover:scale-105 active:scale-95 transition-all flex items-center gap-2 text-sm"
+              className="px-6 py-4 rounded-xl font-bold bg-primary text-white shadow-lg shadow-teal-600/40 hover:bg-primary-hover hover:scale-105 active:scale-95 transition-all flex items-center gap-2 text-sm"
             >
               <Bot className="w-5 h-5 text-white" />
               <span>Talk to AI Assistant</span>
@@ -138,10 +138,10 @@ export const HeroSlider: React.FC = () => {
 
         {/* Right Column: Live Simulated CareSync AI Chat Card */}
         <div className="lg:col-span-5">
-          <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-2xl border border-orange-100 space-y-4">
+          <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-2xl border border-teal-100 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-amber-500 text-white flex items-center justify-center shadow-md">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#00A896] to-[#002B4C] text-white flex items-center justify-center shadow-md">
                   <HeartPulse className="w-5 h-5" />
                 </div>
                 <div>
@@ -163,7 +163,7 @@ export const HeroSlider: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-orange-50/80 border border-border-orange p-4 rounded-2xl rounded-tl-none mr-4 space-y-2.5">
+              <div className="bg-teal-50/80 border border-teal-200 p-4 rounded-2xl rounded-tl-none mr-4 space-y-2.5">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="font-bold text-primary-deep flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-primary" />
@@ -172,7 +172,7 @@ export const HeroSlider: React.FC = () => {
                   <span className="text-[10px] text-muted">Token #6 Reserved</span>
                 </div>
 
-                <div className="p-3 bg-white rounded-xl border border-orange-100 space-y-1">
+                <div className="p-3 bg-white rounded-xl border border-teal-100 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-xs text-ink">Dr. Anura Bandara</span>
                     <span className="text-xs font-bold text-emerald-600">Rs. 4,500 LKR</span>
@@ -189,7 +189,7 @@ export const HeroSlider: React.FC = () => {
 
             <Link
               to="/patient/assistant"
-              className="w-full py-3 rounded-xl font-bold bg-primary text-white text-xs flex items-center justify-center gap-2 shadow-md shadow-orange-500/25 hover:bg-primary-hover transition-all"
+              className="w-full py-3 rounded-xl font-bold bg-primary text-white text-xs flex items-center justify-center gap-2 shadow-md shadow-teal-500/25 hover:bg-primary-hover transition-all"
             >
               <span>Try Live Interactive Chat</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -227,3 +227,5 @@ export const HeroSlider: React.FC = () => {
     </div>
   );
 };
+
+

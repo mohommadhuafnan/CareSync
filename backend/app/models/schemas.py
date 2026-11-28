@@ -20,10 +20,22 @@ class UserResponse(BaseModel):
     hospital_id: Optional[str] = None
     doctor_id: Optional[str] = None
     phone: Optional[str] = None
+    photo_url: Optional[str] = None
+    disabled: Optional[bool] = False
 
 class LoginResponse(BaseModel):
     token: str
     user: UserResponse
+
+class FirebaseAuthRequest(BaseModel):
+    id_token: str
+    name: Optional[str] = None
+    phone: Optional[str] = None
+
+class FirebaseAuthResponse(BaseModel):
+    token: str
+    user: UserResponse
+    is_new_user: bool
 
 # PUBLIC CATALOG SCHEMAS
 class HospitalSummary(BaseModel):
@@ -99,6 +111,7 @@ class QueueInfo(BaseModel):
 
 class AppointmentObject(BaseModel):
     id: str
+    booking_ref: Optional[str] = None
     token_no: int
     patient_id: str
     patient_name: str
@@ -111,6 +124,27 @@ class AppointmentObject(BaseModel):
     fee: float
     booked_for: Dict[str, Any]
     queue: QueueInfo
+    email_status: Optional[str] = "pending"
+
+class AppointmentVerifyResponse(BaseModel):
+    valid: bool
+    booking_id: Optional[str] = None
+    booking_ref: Optional[str] = None
+    token_no: Optional[int] = None
+    patient_name: Optional[str] = None
+    doctor: Optional[str] = None
+    hospital: Optional[str] = None
+    date: Optional[str] = None
+    start: Optional[str] = None
+    status: Optional[str] = None
+    message: Optional[str] = None
+
+class CheckInRequest(BaseModel):
+    code: Optional[str] = None
+
+class CheckInResponse(BaseModel):
+    status: str = "checked_in"
+    message: Optional[str] = None
 
 class RescheduleRequest(BaseModel):
     new_slot_id: str
@@ -301,6 +335,7 @@ class AIChatRequest(BaseModel):
     message: str
     conversation_id: Optional[str] = None
     language: Optional[Literal["en", "si", "ta"]] = "en"
+    model: Optional[str] = "gemini-3.8-flash"
 
 class AIChatResponse(BaseModel):
     conversation_id: str
@@ -330,3 +365,12 @@ class AIUploadResponse(BaseModel):
     summary: str
     urgency_note: str
     disclaimer: str
+
+class WaitingListResponse(BaseModel):
+    id: str
+    doctor_id: str
+    date: str
+    patient_id: str
+    patient_name: str
+    status: str = "waiting"
+    created_at: str

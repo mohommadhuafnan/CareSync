@@ -1,89 +1,89 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 
 const CENTRES_12 = [
   {
     title: 'ASIRI HEART CENTRES',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/QblIjqk5Mp5YcHys1ASDzAeAVDPvHyMGAaiwVzaW.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/QblIjqk5Mp5YcHys1ASDzAeAVDPvHyMGAaiwVzaW.png',
     link: '/patient/doctors?specialty=Cardiology',
   },
   {
     title: 'ASIRI BRAIN & SPINE CENTRE',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/OWDzMEae8ZDrEY1RODkZyMtrMNIxYStQwKNQgdTs.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/OWDzMEae8ZDrEY1RODkZyMtrMNIxYStQwKNQgdTs.png',
     link: '/patient/doctors?specialty=Neurology',
   },
   {
     title: 'ASIRI BONE MARROW TRANSPLANT CENTRE',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/LuDxGIUhLrSashR1Egw9gXgs9b6hOLxva7CeQvP6.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/LuDxGIUhLrSashR1Egw9gXgs9b6hOLxva7CeQvP6.png',
     link: '/patient/doctors?specialty=Oncology',
   },
   {
     title: 'ASIRI STROKE CENTRE',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/FWMzquJF5EA0bux6cu3u1m7FiApzeCp2fIPSh3mR.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/FWMzquJF5EA0bux6cu3u1m7FiApzeCp2fIPSh3mR.png',
     link: '/patient/doctors?specialty=Neurology',
   },
   {
     title: 'ASIRI CENTRE FOR INTERVENTIONAL RADIOLOGY',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/uYDliL6wo9oxzprnLEC1yhbjdOMhCJQFKh8jwo7C.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/uYDliL6wo9oxzprnLEC1yhbjdOMhCJQFKh8jwo7C.png',
     link: '/patient/doctors',
   },
   {
     title: 'ASIRI MOTHER & BABY CARE',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/ApZ2WK3fNUC3rAwoO5wE8w9hatmuI3IKQDwRGmAV.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/ApZ2WK3fNUC3rAwoO5wE8w9hatmuI3IKQDwRGmAV.png',
     link: '/patient/doctors?specialty=Pediatrics',
   },
   {
     title: 'ASIRI KIDNEY TRANSPLANT CENTRE',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/NXxu8IiVugSwK6PxN6VIcAdhgESoswFIsXntPL5x.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/NXxu8IiVugSwK6PxN6VIcAdhgESoswFIsXntPL5x.png',
     link: '/patient/doctors?specialty=Nephrology',
   },
   {
     title: 'ASIRI UROLOGY SERVICES',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/hZHwB14ZICTGWhwSzSh1BuRdYCOEDZZsM8sLkzC2.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/hZHwB14ZICTGWhwSzSh1BuRdYCOEDZZsM8sLkzC2.png',
     link: '/patient/doctors',
   },
   {
     title: 'ASIRI AOI CANCER CENTRE',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/7wNHJlSSie52jKZYNJN52T8muiZWIzHqyXaAH1jC.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/7wNHJlSSie52jKZYNJN52T8muiZWIzHqyXaAH1jC.png',
     link: '/patient/doctors?specialty=Oncology',
   },
   {
     title: 'ASIRI IVF & FERTILITY CENTRE',
-    icon: 'https://asirihealth.com/storage/app/public/center_of_excellence/LC1LEsgWLOQfKYPspnxAYFlorrLsUS3WN8vmjQ8v.png',
+    icon: 'https://asiri.health/storage/app/public/center_of_excellence/LC1LEsgWLOQfKYPspnxAYFlorrLsUS3WN8vmjQ8v.png',
     link: '/patient/doctors',
   },
   {
     title: 'VISA MEDICALS – AU, CA, NZ, US, GULF',
-    icon: 'https://asirihealth.com/storage/app/public/asiri_group/healthcare_service/bTLFa5i74FYZmA1nAzUGzEcoPJkIKmdMYiS3N1IA.png',
+    icon: 'https://asiri.health/storage/app/public/asiri_group/healthcare_service/bTLFa5i74FYZmA1nAzUGzEcoPJkIKmdMYiS3N1IA.png',
     link: '/patient/doctors',
   },
   {
     title: 'BREAST CANCER',
-    icon: 'https://asirihealth.com/storage/app/public/asiri_group/icon/Ia3H9XGffi3NLcNw4nxFXNhmqdWxriFFNnKiJniH.png',
+    icon: 'https://asiri.health/storage/app/public/asiri_group/icon/Ia3H9XGffi3NLcNw4nxFXNhmqdWxriFFNnKiJniH.png',
     link: '/patient/doctors?specialty=Oncology',
     isPink: true,
   },
 ];
 
 const HOSPITALS = [
-  { name: 'Asiri Medical', url: 'https://asirihealth.com/medical-home' },
-  { name: 'Asiri Surgical', url: 'https://asirihealth.com/surgical-home' },
-  { name: 'Asiri Central', url: 'https://asirihealth.com/central-home' },
-  { name: 'Asiri Matara', url: 'https://asirihealth.com/matara-home' },
-  { name: 'Asiri Galle', url: 'https://asirihealth.com/galle-home' },
-  { name: 'Asiri Kandy', url: 'https://asirihealth.com/kandy-home' },
-  { name: 'Asiri Laboratories', url: 'https://asirihealth.com/asiri-laboratories' },
+  { name: 'Asiri Medical', url: 'https://asiri.health/medical-home' },
+  { name: 'Asiri Surgical', url: 'https://asiri.health/surgical-home' },
+  { name: 'Asiri Central', url: 'https://asiri.health/central-home' },
+  { name: 'Asiri Matara', url: 'https://asiri.health/matara-home' },
+  { name: 'Asiri Galle', url: 'https://asiri.health/galle-home' },
+  { name: 'Asiri Kandy', url: 'https://asiri.health/kandy-home' },
+  { name: 'Asiri Laboratories', url: 'https://asiri.health/asiri-laboratories' },
 ];
 
 export const AsiriQuilSection: React.FC = () => {
   return (
     <section className="relative z-30 max-w-[1440px] mx-auto px-4 sm:px-12 -mt-16 sm:-mt-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left Teal Card: ASIRI HEALTH NETWORK (Exact 1:1 match of user screenshot Image 3) */}
+        {/* Left Teal Card: ASIRI HOSPITAL NETWORK (Exact 1:1 match of user screenshot Image 3) */}
         <div className="lg:col-span-4 bg-[#3fbcb9] text-white p-7 rounded-2xl shadow-xl flex flex-col justify-between">
           <div className="space-y-4">
             <h2 className="text-2xl sm:text-3xl font-black font-niramit uppercase leading-none tracking-tight text-white">
-              ASIRI HEALTH <br />
+              ASIRI HOSPITAL <br />
               NETWORK
             </h2>
             <p className="text-xs sm:text-[13px] font-niramit leading-relaxed text-white/95">
@@ -95,7 +95,7 @@ export const AsiriQuilSection: React.FC = () => {
             {/* Shield/Hand badge icon */}
             <div className="col-span-4 hidden sm:block">
               <img
-                src="https://asirihealth.com/public/frontend/asiri_health/images/badge.png"
+                src="https://asiri.health/public/frontend/asiri_hospital/images/badge.png"
                 alt="Asiri Badge"
                 className="w-24 h-auto mx-auto object-contain"
               />
@@ -146,3 +146,5 @@ export const AsiriQuilSection: React.FC = () => {
     </section>
   );
 };
+
+

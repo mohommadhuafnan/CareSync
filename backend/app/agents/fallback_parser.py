@@ -26,7 +26,11 @@ SPECIALTY_MAP = {
     "ent": ["ent", "ear", "nose", "throat", "sinus", "hearing", "tonsil", "කන", "නාසය", "காது"],
     "neurology": ["neuro", "neurologist", "brain", "headache", "migraine", "nerve", "stroke", "dizziness", "ස්නායු", "நரம்பு"],
     "gynecology": ["gyno", "gynecologist", "pregnancy", "pregnant", "period", "maternity", "pelvic", "කාන්තා", "மகளிர்"],
-    "general medicine": ["general medicine", "general physician", "primary care", "physician", "checkup", "fever", "cough", "cold", "flu", "gp", "සාමාන්‍ය", "பொது"]
+    "general medicine": [
+        "general medicine", "general physician", "primary care", "physician", "checkup", "check up",
+        "fever", "cough", "cold", "flu", "gp", "general doctor", "stomach ache",
+        "vomit", "vomiting", "nausea", "fatigue", "body pain", "weakness", "සාමාන්‍ය", "பொது"
+    ]
 }
 
 def detect_emergency(text: str) -> Optional[Dict[str, str]]:
@@ -91,11 +95,11 @@ def parse_intent_and_entities(text: str) -> Dict[str, Any]:
             extracted["date"] = iso_match.group(1)
 
     # 3. Period parsing
-    if "morning" in t or "උදේ" in text or "காலை" in text or "am" in t:
+    if "morning" in t or "උදේ" in text or "காலை" in text or re.search(r'\b(am|a\.m\.|morning)\b', t):
         extracted["period"] = "morning"
-    elif "afternoon" in t or "දවල්" in text or "மதியம்" in text:
+    elif "afternoon" in t or "දවල්" in text or "மதியம்" in text or re.search(r'\b(afternoon|midday|noon)\b', t):
         extracted["period"] = "afternoon"
-    elif "evening" in t or "හවස" in text or "සවස" in text or "மாலை" in text or "pm" in t:
+    elif "evening" in t or "හවස" in text or "සවස" in text or "மாலை" in text or re.search(r'\b(pm|p\.m\.|evening|night)\b', t):
         extracted["period"] = "evening"
 
     # 4. Specialty matching
@@ -134,8 +138,8 @@ def parse_intent_and_entities(text: str) -> Dict[str, Any]:
     if slot_time_match:
         extracted["slot_time"] = f"{slot_time_match.group(1)}:{slot_time_match.group(2)}"
 
-    # Check direct slot id
-    slot_id_match = re.search(r'\b(slot-doc-\d+-\d{4}-\d{2}-\d{2}-\d+)\b', t)
+    # Check direct slot id (e.g. "slot-doc-1-2026-11-28-1" or "slot-doc-8-2026-11-28-2")
+    slot_id_match = re.search(r'\b(slot-[a-zA-Z0-9_-]+)\b', t)
     if slot_id_match:
         extracted["slot_id"] = slot_id_match.group(1)
 
@@ -146,11 +150,18 @@ def parse_intent_and_entities(text: str) -> Dict[str, Any]:
         extracted["booked_for"] = {"type": "family", "consent": True}
 
     # 9. Quote acceptance
-    if any(k in t for k in ["accept quote", "agree", "accept fee", "yes, i accept", "confirm fee"]):
+    if any(k in t for k in [
+        "accept quote", "agree", "accept fee", "yes, i accept", "confirm fee",
+        "accept the quote", "i accept the quote", "i accept", "yes, i accept the quote",
+        "proceed to book", "proceed with booking", "yes proceed"
+    ]):
         extracted["quote_acknowledged"] = True
 
     # 10. Confirmation / Approval
-    if any(k in t for k in ["yes", "confirm", "proceed", "approve", "ok", "okay", "book it"]):
+    if any(k in t for k in [
+        "confirm booking", "confirm & book", "confirm and book", "approve booking",
+        "yes, confirm", "yes", "confirm", "proceed", "approve", "book it"
+    ]):
         extracted["approve"] = True
 
     # 11. Phone extraction

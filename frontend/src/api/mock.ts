@@ -1,4 +1,4 @@
-import {
+﻿import {
   User,
   Hospital,
   Doctor,
@@ -12,7 +12,7 @@ import {
   AIUploadResponse,
 } from '@/types';
 
-// Mock Hospitals based on real Asiri Health Network
+// Mock Hospitals based on real Asiri Hospital Network
 export const MOCK_HOSPITALS: Hospital[] = [
   {
     id: 'hosp-1',
@@ -395,7 +395,7 @@ export function getMockAIResponse(message: string, language: string = 'en'): AIC
     reply:
       language === 'si'
         ? 'ආයුබෝවන්! මම CareSync AI සෞඛ්‍ය සහකරු වෙමි. මට ඔබට වෛද්‍යවරයකු සොයා ගැනීමට, වේලාවක් වෙන් කරවා ගැනීමට හෝ පොරොත්තු පෝලිම නිරීක්ෂණය කිරීමට උදවු කළ හැක.'
-        : 'Hello! I am your CareSync AI Healthcare Coordinator for Asiri Health. I can help you find specialist doctors, secure immediate appointments, generate transparent quotations, and track your hospital queue in real-time.',
+        : 'Hello! I am your CareSync AI Healthcare Coordinator for Asiri Hospital. I can help you find specialist doctors, secure immediate appointments, generate transparent quotations, and track your hospital queue in real-time.',
     agent_trace: [
       { agent: 'Master Orchestrator', tool: 'triage_query', status: 'success', ms: 38 },
       { agent: 'Notification Agent', tool: 'check_queue_alerts', status: 'success', ms: 45 },
@@ -410,3 +410,5 @@ export const MOCK_AI_UPLOAD_RESPONSE: AIUploadResponse = {
   urgency_note: 'Non-emergency review recommended within 24-48 hours.',
   disclaimer: 'AI clinical triage only. Does not replace physical physician diagnosis.',
 };
+
+

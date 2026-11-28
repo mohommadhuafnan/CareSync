@@ -1,26 +1,26 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const SLIDES = [
   {
-    image: 'https://asirihealth.com/storage/app/public/asiri_group/main_slider/GTijqOyHZ5IaLS4x41xG9yyXqyls2FP1XBG0gJnS.jpg',
+    image: 'https://asiri.health/storage/app/public/asiri_group/main_slider/GTijqOyHZ5IaLS4x41xG9yyXqyls2FP1XBG0gJnS.jpg',
     heading: 'OFFERING THE MOST ADVANCED CLINICAL PROGRAMMES',
-    description: 'Asiri Health is Sri Lanka’s leading group of private hospitals & diagnostic facilities counting 4 decades of excellence in healthcare.',
+    description: 'Asiri Hospital is Sri Lanka’s leading group of private hospitals & diagnostic facilities counting 4 decades of excellence in healthcare.',
   },
   {
-    image: 'https://asirihealth.com/storage/app/public/asiri_group/main_slider/LRz40ffxMUI7dFDnWw4fyaHOg1h64ESQg5E4vScj.jpg',
+    image: 'https://asiri.health/storage/app/public/asiri_group/main_slider/LRz40ffxMUI7dFDnWw4fyaHOg1h64ESQg5E4vScj.jpg',
     heading: 'OFFERING THE MOST ADVANCED CLINICAL PROGRAMMES',
-    description: 'Asiri Health is Sri Lanka’s leading group of private hospitals & diagnostic facilities counting 4 decades of excellence in healthcare.',
+    description: 'Asiri Hospital is Sri Lanka’s leading group of private hospitals & diagnostic facilities counting 4 decades of excellence in healthcare.',
   },
   {
-    image: 'https://asirihealth.com/storage/app/public/asiri_group/main_slider/hnyrZqkcUlKnNptiYFYOSkW5WuwkmCGcj3JNm1nh.jpg',
+    image: 'https://asiri.health/storage/app/public/asiri_group/main_slider/hnyrZqkcUlKnNptiYFYOSkW5WuwkmCGcj3JNm1nh.jpg',
     heading: 'OFFERING THE MOST ADVANCED CLINICAL PROGRAMMES',
-    description: 'Asiri Health is Sri Lanka’s leading group of private hospitals & diagnostic facilities counting 4 decades of excellence in healthcare.',
+    description: 'Asiri Hospital is Sri Lanka’s leading group of private hospitals & diagnostic facilities counting 4 decades of excellence in healthcare.',
   },
   {
-    image: 'https://asirihealth.com/storage/app/public/asiri_group/main_slider/HpRypdYzUOSRKjTyyua21bVKJswznAS0RFfMSE8a.jpg',
+    image: 'https://asiri.health/storage/app/public/asiri_group/main_slider/HpRypdYzUOSRKjTyyua21bVKJswznAS0RFfMSE8a.jpg',
     heading: 'OFFERING THE MOST ADVANCED CLINICAL PROGRAMMES',
-    description: 'Asiri Health is Sri Lanka’s leading group of private hospitals & diagnostic facilities counting 4 decades of excellence in healthcare.',
+    description: 'Asiri Hospital is Sri Lanka’s leading group of private hospitals & diagnostic facilities counting 4 decades of excellence in healthcare.',
   },
 ];
 
@@ -126,3 +126,5 @@ export const AsiriHero: React.FC = () => {
     </div>
   );
 };
+
+

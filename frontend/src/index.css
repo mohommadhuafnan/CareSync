@@ -4,15 +4,16 @@
 
 @layer base {
   :root {
-    --primary: 24 95% 53%; /* #F97316 */
+    /* Asiri Signature Teal / Green #00A896 */
+    --primary: 173 100% 33%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 21 90% 48%; /* #EA580C */
-    --primary-deep: 15 89% 40%; /* #C2410C */
-    --primary-soft: 33 100% 92%; /* #FFEDD5 */
-    --primary-tint: 36 100% 97%; /* #FFF7ED */
+    --primary-hover: 173 100% 27%; /* #008C7D */
+    --primary-deep: 173 100% 22%;  /* #006E62 */
+    --primary-soft: 171 60% 87%;   /* #CCF2ED */
+    --primary-tint: 171 45% 96%;   /* #E6F7F5 */
     
     --background: 0 0% 100%;
-    --foreground: 215 28% 17%; /* #1F2937 */
+    --foreground: 215 28% 17%;   /* #1F2937 */
     
     --card: 0 0% 100%;
     --card-foreground: 215 28% 17%;
@@ -20,12 +21,12 @@
     --popover: 0 0% 100%;
     --popover-foreground: 215 28% 17%;
     
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%; /* #6B7280 */
+    --muted: 215 16% 96%;
+    --muted-foreground: 215 9% 43%; /* #6B7280 */
     
-    --border: 33 100% 86%; /* #FED7AA */
-    --input: 220 13% 91%;
-    --ring: 24 95% 53%;
+    --border: 214 32% 91%;         /* #E2E8F0 */
+    --input: 171 45% 96%;
+    --ring: 173 100% 33%;
     
     --radius: 1rem;
   }
@@ -40,43 +41,40 @@
   }
 }
 
-/* Custom polished orange scrollbar */
+/* Custom polished Asiri Cyan scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F3F4F6;
+  background: #002B4C;
 }
 ::-webkit-scrollbar-thumb {
-  background: #FDBA74;
-  border-radius: 9999px;
+  background: #00A896;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #F97316;
+  background: #62D2C3;
 }
 
-/* Glassmorphism helpers */
-.glass-white {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+/* Asiri Card Hover Animations */
+.asiri-card-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.asiri-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -8px rgba(0, 43, 76, 0.12);
 }
 
-.glass-orange {
-  background: rgba(255, 247, 237, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
-/* Hero gradient */
-.hero-gradient {
-  background: linear-gradient(135deg, #F97316 0%, #FB923C 50%, #F59E0B 100%);
-}
-
-.hero-pattern {
-  background-color: #F97316;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.5px, transparent 1.5px), radial-gradient(rgba(255, 255, 255, 0.1) 1.5px, #F97316 1.5px);
-  background-size: 30px 30px;
-  background-position: 0 0, 15px 15px;
+.animate-float {
+  animation: float 5s ease-in-out infinite;
 }

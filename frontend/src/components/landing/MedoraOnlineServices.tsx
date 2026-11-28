@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { UserCheck, FileText, CreditCard, Bot, Activity, ArrowRight } from 'lucide-react';
 
@@ -32,7 +32,7 @@ export const AsiriOnlineServices: React.FC = () => {
           </Link>
 
           <a
-            href="https://asirihealth.com/download-lab-reports"
+            href="https://asiri.health/download-lab-reports"
             target="_blank"
             rel="noreferrer"
             className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-[#3fbcb9] transition-all flex flex-col items-center text-center group"
@@ -49,7 +49,7 @@ export const AsiriOnlineServices: React.FC = () => {
           </a>
 
           <a
-            href="https://asirihealth.com/payment-portal"
+            href="https://asiri.health/payment-portal"
             target="_blank"
             rel="noreferrer"
             className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-[#3fbcb9] transition-all flex flex-col items-center text-center group"
@@ -84,3 +84,5 @@ export const AsiriOnlineServices: React.FC = () => {
     </section>
   );
 };
+
+

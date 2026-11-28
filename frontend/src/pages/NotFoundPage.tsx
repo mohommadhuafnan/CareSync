@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '@/components/common/Logo';
 import { ArrowLeft } from 'lucide-react';
@@ -16,7 +16,7 @@ export const NotFoundPage: React.FC = () => {
       </div>
       <Link
         to="/"
-        className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-orange-500/25 hover:bg-primary-hover transition-colors"
+        className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-teal-500/25 hover:bg-primary-hover transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>Return to Home</span>
@@ -24,3 +24,5 @@ export const NotFoundPage: React.FC = () => {
     </div>
   );
 };
+
+

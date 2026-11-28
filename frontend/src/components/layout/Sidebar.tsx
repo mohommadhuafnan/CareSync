@@ -1,25 +1,10 @@
-import React from 'react';
+﻿import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { Logo } from '@/components/common/Logo';
-import {
-  LayoutDashboard,
-  Bot,
-  UserRoundCheck,
-  CalendarDays,
-  Users,
-  Bell,
-  Clock,
-  BarChart3,
-  Building2,
-  Stethoscope,
-  Sparkles,
-  LogOut,
-  Sliders,
-  ShieldCheck,
-  AlertCircle,
-  Activity,
-} from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import { getRoutesForRole } from '@/routes/routeConfig';
+import { normalizeRole } from '@/types';
 
 interface SidebarProps {
   onClose?: () => void;
@@ -34,55 +19,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose }) => {
     navigate('/login');
   };
 
-  const getNavLinks = () => {
-    if (!user) return [];
+  const navLinks = getRoutesForRole(user?.role);
+  const normalizedRole = normalizeRole(user?.role);
 
-    switch (user.role) {
-      case 'patient':
-        return [
-          { to: '/patient', label: 'Dashboard', icon: LayoutDashboard },
-          { to: '/patient/assistant', label: 'AI Health Assistant', icon: Bot, highlight: true },
-          { to: '/patient/doctors', label: 'Find Doctors', icon: Stethoscope },
-          { to: '/patient/appointments', label: 'My Appointments', icon: CalendarDays },
-          { to: '/patient/family', label: 'Family Members', icon: Users },
-          { to: '/patient/notifications', label: 'Notifications', icon: Bell },
-        ];
-
+  const getPortalTitle = () => {
+    switch (normalizedRole) {
       case 'doctor':
-        return [
-          { to: '/doctor', label: "Today's Clinic", icon: Clock },
-          { to: '/doctor/queue', label: 'Waiting Queue', icon: Users },
-          { to: '/doctor/stats', label: 'Performance Stats', icon: BarChart3 },
-        ];
-
-      case 'admin':
-        return [
-          { to: '/admin', label: 'Hospital Overview', icon: LayoutDashboard },
-          { to: '/admin/doctors', label: 'Doctor Directory', icon: Stethoscope },
-          { to: '/admin/schedules', label: 'Manage Schedules', icon: CalendarDays },
-          { to: '/admin/queue', label: 'Live Queue Monitor', icon: Activity },
-          { to: '/admin/insights', label: 'AI Operational Insights', icon: Sparkles, highlight: true },
-          { to: '/admin/announcements', label: 'Announcements', icon: Bell },
-        ];
-
-      case 'super':
-        return [
-          { to: '/super', label: 'System Overview', icon: LayoutDashboard },
-          { to: '/super/hospitals', label: 'Hospital Network', icon: Building2 },
-          { to: '/super/users', label: 'User Directory & RBAC', icon: ShieldCheck },
-          { to: '/super/audit', label: 'Audit Trail', icon: Sliders },
-          { to: '/super/agents', label: 'AI Agent Telemetry', icon: Bot, highlight: true },
-        ];
-
+        return 'Doctor Portal';
+      case 'hospital_admin':
+        return 'Hospital Admin Portal';
+      case 'super_admin':
+        return 'Super Admin Portal';
+      case 'patient':
       default:
-        return [];
+        return 'Patient Portal';
     }
   };
 
-  const navLinks = getNavLinks();
-
   return (
-    <aside className="w-68 h-screen bg-white border-r border-orange-100 flex flex-col justify-between p-4 sticky top-0">
+    <aside className="w-68 h-screen bg-white border-r border-teal-100 flex flex-col justify-between p-4 sticky top-0 overflow-y-auto">
       <div className="space-y-6">
         {/* Brand header */}
         <div className="px-3 pt-2">
@@ -90,11 +45,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose }) => {
         </div>
 
         {/* Portal Identifier */}
-        <div className="px-3 py-2 rounded-xl bg-primary-tint/60 border border-orange-100 flex items-center justify-between">
+        <div className="px-3 py-2 rounded-xl bg-primary-tint/60 border border-teal-100 flex items-center justify-between">
           <div>
             <div className="text-[10px] uppercase font-bold text-muted tracking-wider">Active Portal</div>
             <div className="text-xs font-bold text-primary-deep capitalize">
-              {user?.role === 'super' ? 'Super Admin' : user?.role + ' Portal'}
+              {getPortalTitle()}
             </div>
           </div>
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -106,22 +61,22 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose }) => {
             const Icon = link.icon;
             return (
               <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/patient' || link.to === '/doctor' || link.to === '/admin' || link.to === '/super'}
+                key={link.id}
+                to={link.fullPath}
+                end={link.end}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
                     isActive
                       ? 'bg-primary-tint text-primary-deep font-semibold border-r-4 border-primary shadow-sm'
-                      : 'text-slate-600 hover:text-primary hover:bg-orange-50/60'
+                      : 'text-slate-600 hover:text-primary hover:bg-teal-50/60'
                   }`
                 }
               >
-                <Icon className={`w-4 h-4 ${link.highlight ? 'text-primary' : ''}`} />
-                <span>{link.label}</span>
+                <Icon className={`w-4 h-4 shrink-0 ${link.highlight ? 'text-primary' : ''}`} />
+                <span className="truncate">{link.label}</span>
                 {link.highlight && (
-                  <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary text-white">
+                  <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary text-white shrink-0">
                     AI
                   </span>
                 )}
@@ -132,9 +87,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ onClose }) => {
       </div>
 
       {/* User profile & Logout */}
-      <div className="pt-4 border-t border-slate-100 space-y-3">
+      <div className="pt-4 border-t border-slate-100 space-y-3 shrink-0">
         <div className="flex items-center gap-3 px-2">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary to-amber-500 text-white font-bold flex items-center justify-center text-sm shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#00A896] to-[#002B4C] text-white font-bold flex items-center justify-center text-sm shadow-sm shrink-0">
             {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
           </div>
           <div className="flex-1 min-w-0">

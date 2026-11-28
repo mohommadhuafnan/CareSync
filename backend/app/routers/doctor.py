@@ -82,7 +82,7 @@ async def get_doctor_today_roster(
     appts_col = get_appointments_collection()
 
     cursor = appts_col.find(
-        {"doctor_id": doc_id, "date": today_str, "status": {"$ne": "cancelled"}}
+        {"$or": [{"doctor_id": doc_id}, {"doctor.id": doc_id}], "date": today_str, "status": {"$ne": "cancelled"}}
     ).sort("token_no", 1)
 
     appts = []
@@ -92,6 +92,7 @@ async def get_doctor_today_roster(
 
 # 2. Start Consultation
 @router.patch("/appointments/{id}/start", response_model=AppointmentObject)
+@router.post("/appointments/{id}/start", response_model=AppointmentObject)
 async def start_consultation(
     id: str,
     current_user: dict = Depends(require_roles("doctor", "hospital_admin", "super_admin"))
@@ -130,6 +131,7 @@ async def start_consultation(
 
 # 3. Complete Consultation
 @router.patch("/appointments/{id}/complete", response_model=AppointmentObject)
+@router.post("/appointments/{id}/complete", response_model=AppointmentObject)
 async def complete_consultation(
     id: str,
     current_user: dict = Depends(require_roles("doctor", "hospital_admin", "super_admin"))
@@ -159,6 +161,7 @@ async def complete_consultation(
 
 # 4. Doctor Session State
 @router.patch("/session")
+@router.post("/session")
 async def toggle_doctor_session(
     req: DoctorSessionStateRequest,
     current_user: dict = Depends(require_roles("doctor", "hospital_admin", "super_admin"))
@@ -204,7 +207,7 @@ async def report_doctor_delay(
     queue_summary = await recalculate_queue(doc_id, today_str)
 
     # Broadcast delay alert to all waiting patients of this doctor
-    cursor = appts_col.find({"doctor_id": doc_id, "date": today_str, "status": "waiting"})
+    cursor = appts_col.find({"$or": [{"doctor_id": doc_id}, {"doctor.id": doc_id}], "date": today_str, "status": "waiting"})
     async for a in cursor:
         expected_time = a.get("expected_time", "soon")
         await create_notification(
@@ -235,10 +238,17 @@ async def report_doctor_delay(
         target=doc_id
     )
 
-    return {"success": True, "delay_minutes": req.minutes, "reason": req.reason}
+    return {
+        "success": True,
+        "message": f"Delay of {req.minutes} min recorded",
+        "delay_minutes": req.minutes,
+        "reason": req.reason,
+        "affected_count": len(queue_summary.get("active_patients", [])) if isinstance(queue_summary, dict) else 0
+    }
 
 # 6. Availability
 @router.patch("/availability")
+@router.post("/availability")
 async def update_availability(
     req: DoctorAvailabilityRequest,
     current_user: dict = Depends(require_roles("doctor", "hospital_admin", "super_admin"))
@@ -287,9 +297,10 @@ async def get_doctor_stats(
     today_str = date.today().isoformat()
     appts_col = get_appointments_collection()
 
-    today_total = await appts_col.count_documents({"doctor_id": doc_id, "date": today_str})
-    completed = await appts_col.count_documents({"doctor_id": doc_id, "date": today_str, "status": "completed"})
-    waiting = await appts_col.count_documents({"doctor_id": doc_id, "date": today_str, "status": "waiting"})
+    doc_q = {"$or": [{"doctor_id": doc_id}, {"doctor.id": doc_id}]}
+    today_total = await appts_col.count_documents({**doc_q, "date": today_str})
+    completed = await appts_col.count_documents({**doc_q, "date": today_str, "status": "completed"})
+    waiting = await appts_col.count_documents({**doc_q, "date": today_str, "status": "waiting"})
 
     weekly = [
         WeeklyStat(day="Mon", count=14),

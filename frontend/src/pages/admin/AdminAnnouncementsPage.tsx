@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Bell, Plus, Send, Users, ShieldAlert, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -101,7 +101,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-orange-500/25 hover:bg-primary-hover transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-teal-500/25 hover:bg-primary-hover transition-colors flex items-center justify-center gap-2"
             >
               <Send className="w-4 h-4" />
               <span>Broadcast Notice</span>
@@ -117,7 +117,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
             {announcements.map((anc) => (
               <div
                 key={anc.id}
-                className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2 hover:border-orange-200 transition-colors"
+                className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2 hover:border-teal-200 transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-tint text-primary-deep">
@@ -134,3 +134,5 @@ export const AdminAnnouncementsPage: React.FC = () => {
     </div>
   );
 };
+
+

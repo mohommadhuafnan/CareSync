@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { motion } from 'framer-motion';
 import {
   Brain,
@@ -67,7 +67,7 @@ export const MultiAgentSection: React.FC = () => {
     <section id="agents" className="py-24 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-16">
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-tint text-primary-deep text-xs font-bold border border-border-orange">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-tint text-primary-deep text-xs font-bold border border-teal-200">
             <Sparkles className="w-3.5 h-3.5 text-primary" />
             <span>Autonomous Intelligence Architecture</span>
           </div>
@@ -80,23 +80,23 @@ export const MultiAgentSection: React.FC = () => {
         </div>
 
         {/* Multi-Agent Orchestration Diagram */}
-        <div className="relative p-8 sm:p-14 rounded-3xl bg-gradient-to-b from-primary-tint/40 via-white to-orange-50/30 border border-orange-100 shadow-orange-soft">
+        <div className="relative p-8 sm:p-14 rounded-3xl bg-gradient-to-b from-primary-tint/40 via-white to-teal-50/30 border border-teal-100 shadow-teal-soft">
           {/* Animated Background Mesh */}
-          <div className="absolute inset-0 bg-[radial-gradient(#F97316_1px,transparent_1px)] [background-size:24px_24px] opacity-15" />
+          <div className="absolute inset-0 bg-[radial-gradient(#00A896_1px,transparent_1px)] [background-size:24px_24px] opacity-15" />
 
           {/* Center: Master Orchestrator */}
           <div className="relative z-10 flex flex-col items-center justify-center my-6">
             <motion.div
               animate={{ scale: [1, 1.04, 1] }}
               transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
-              className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-primary to-amber-500 shadow-xl shadow-orange-500/30 flex flex-col items-center justify-center text-white p-3 text-center border-4 border-white"
+              className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-[#00A896] to-[#002B4C] shadow-xl shadow-teal-500/30 flex flex-col items-center justify-center text-white p-3 text-center border-4 border-white"
             >
               <Brain className="w-8 h-8 sm:w-10 sm:h-10 text-white mb-1" />
               <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider">
                 Master Orchestrator
               </span>
             </motion.div>
-            <span className="mt-2 text-xs font-bold text-primary-deep bg-white px-3 py-1 rounded-full border border-orange-200 shadow-sm">
+            <span className="mt-2 text-xs font-bold text-primary-deep bg-white px-3 py-1 rounded-full border border-teal-200 shadow-sm">
               Clinical Intent & Triage Hub
             </span>
           </div>
@@ -141,3 +141,5 @@ export const MultiAgentSection: React.FC = () => {
     </section>
   );
 };
+
+

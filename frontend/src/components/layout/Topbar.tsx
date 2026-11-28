@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { useNotificationStore } from '@/store/notificationStore';
 import { Bell, Search, Hospital, Menu, Clock, ChevronRight } from 'lucide-react';
@@ -10,8 +10,12 @@ interface TopbarProps {
 
 export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
   const { user } = useAuthStore();
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotificationStore();
+  const { notifications, unreadCount, markAsRead, markAllAsRead, fetchNotifications } = useNotificationStore();
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
 
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'short',
@@ -21,12 +25,12 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
   });
 
   return (
-    <header className="sticky top-0 z-30 h-18 bg-white/95 backdrop-blur-md border-b border-orange-100 px-4 sm:px-8 flex items-center justify-between">
+    <header className="sticky top-0 z-30 h-18 bg-white/95 backdrop-blur-md border-b border-teal-100 px-4 sm:px-8 flex items-center justify-between">
       <div className="flex items-center gap-3">
         {onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
-            className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-orange-50"
+            className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-teal-50"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -34,7 +38,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
 
         <div className="flex items-center gap-2 text-xs font-medium text-muted">
           <Hospital className="w-4 h-4 text-primary" />
-          <span className="font-semibold text-slate-700">Asiri Central Hospital, Colombo</span>
+          <span className="font-semibold text-slate-700">Medora Central Hospital, Colombo</span>
           <span className="hidden sm:inline text-slate-300">|</span>
           <span className="hidden sm:flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-muted" />
@@ -48,7 +52,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
         {user?.role === 'patient' && (
           <Link
             to="/patient/assistant"
-            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-white shadow-sm shadow-orange-500/20 hover:bg-primary-hover transition-colors"
+            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-white shadow-sm shadow-teal-500/20 hover:bg-primary-hover transition-colors"
           >
             <span>Ask AI Assistant</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -70,7 +74,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
           </button>
 
           {notifDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-orange-100 p-4 z-50 animate-in fade-in slide-in-from-top-2">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-teal-100 p-4 z-50 animate-in fade-in slide-in-from-top-2">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <span className="text-xs font-bold font-heading text-ink uppercase tracking-wider">
                   Live Notifications ({notifications.length})
@@ -94,7 +98,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
                       key={n.id}
                       onClick={() => markAsRead(n.id)}
                       className={`p-2.5 rounded-xl text-xs transition-colors cursor-pointer ${
-                        n.is_read ? 'bg-slate-50 text-slate-600' : 'bg-primary-tint/70 text-ink font-medium border border-orange-100'
+                        n.is_read ? 'bg-slate-50 text-slate-600' : 'bg-primary-tint/70 text-ink font-medium border border-teal-100'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
@@ -115,3 +119,5 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
     </header>
   );
 };
+
+

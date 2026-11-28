@@ -66,3 +66,11 @@ async def mark_notification_as_read(notif_id: str, user_id: str) -> bool:
         {"$set": {"is_read": True}}
     )
     return result.modified_count > 0
+
+async def mark_all_notifications_as_read(user_id: str) -> int:
+    notifs_col = get_notifications_collection()
+    result = await notifs_col.update_many(
+        {"user_id": user_id, "is_read": False},
+        {"$set": {"is_read": True}}
+    )
+    return result.modified_count

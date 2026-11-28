@@ -8,31 +8,37 @@ from app.config import settings
 
 logger = logging.getLogger("caresync.database")
 
-# Ensure Windows DNS fallback for Atlas SRV resolution
+# Ensure resilient DNS resolution for Atlas SRV and hostnames on Windows
 try:
     orig_getaddrinfo = socket.getaddrinfo
-    resolver = dns.resolver.Resolver(configure=False)
-    resolver.nameservers = ['8.8.8.8', '1.1.1.1']
+    _custom_resolver = dns.resolver.Resolver(configure=False)
+    _custom_resolver.nameservers = ['8.8.8.8', '1.1.1.1', '8.8.4.4']
 
-    def fallback_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    def _resilient_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
         try:
             return orig_getaddrinfo(host, port, family, type, proto, flags)
         except socket.gaierror:
             try:
-                answers = resolver.resolve(host, 'A')
+                answers = _custom_resolver.resolve(host, 'A')
                 results = []
                 for rdata in answers:
-                    results.append((socket.AF_INET, socket.SOCK_STREAM, 6, '', (rdata.address, port)))
+                    results.append((
+                        socket.AF_INET,
+                        socket.SOCK_STREAM if type == 0 else type,
+                        proto,
+                        '',
+                        (rdata.address, int(port) if port else 0)
+                    ))
                 if results:
                     return results
             except Exception:
                 pass
             raise
 
-    socket.getaddrinfo = fallback_getaddrinfo
-    dns.resolver.default_resolver = resolver
+    socket.getaddrinfo = _resilient_getaddrinfo
+    dns.resolver.default_resolver = _custom_resolver
 except Exception as e:
-    logger.warning("DNS fallback patch warning: %s", e)
+    logger.warning("DNS resolver check warning: %s", e)
 
 class Database:
     client: Optional[AsyncIOMotorClient] = None
@@ -89,10 +95,25 @@ def get_waiting_list_collection(): return get_collection("waiting_list")
 def get_family_members_collection(): return get_collection("family_members")
 def get_audit_logs_collection(): return get_collection("audit_logs")
 def get_agent_runs_collection(): return get_collection("agent_runs")
+def get_email_logs_collection(): return get_collection("email_logs")
 
 async def init_indexes():
     db = get_database()
-    logger.info("Initializing MongoDB indexes...")
+    logger.info("Initializing MongoDB indexes and collections...")
+
+    existing_cols = await db.list_collection_names()
+    all_collections = [
+        "users", "hospitals", "doctors", "specialties", "schedules", "slots",
+        "appointments", "queues", "notifications", "announcements", "conversations",
+        "pending_actions", "booking_sessions", "waiting_list", "family_members",
+        "audit_logs", "agent_runs", "email_logs"
+    ]
+    for col_name in all_collections:
+        if col_name not in existing_cols:
+            try:
+                await db.create_collection(col_name)
+            except Exception:
+                pass
 
     # 1. users: unique email
     await db.users.create_index("email", unique=True)
@@ -105,6 +126,7 @@ async def init_indexes():
     # 3. appointments: patient_id, date index
     await db.appointments.create_index([("patient_id", 1), ("date", 1)])
     await db.appointments.create_index([("doctor_id", 1), ("date", 1), ("status", 1)])
+    await db.appointments.create_index("booking_ref", sparse=True)
     try:
         await db.appointments.create_index(
             [("slot_id", 1)],

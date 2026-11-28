@@ -1,5 +1,6 @@
 import uuid
 import logging
+import asyncio
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 from pymongo import ReturnDocument
@@ -21,6 +22,7 @@ from app.models.schemas import (
 from app.services.audit_service import log_audit
 from app.services.notification_service import create_notification
 from app.services.queue_service import recalculate_queue, get_doctor_delay
+from app.services.email_service import send_appointment_email_async
 
 logger = logging.getLogger("caresync.booking")
 
@@ -88,8 +90,14 @@ async def book_appointment_atomic(
     now_iso = datetime.now(timezone.utc).isoformat()
     booked_for_data = booked_for or {"type": "self"}
 
+    # Generate human-friendly, unique booking_ref e.g. CS-20261128-0007
+    clean_date = slot_date.replace("-", "")
+    day_count = (await appts_col.count_documents({"date": slot_date})) + 1
+    booking_ref = f"CS-{clean_date}-{str(day_count).zfill(4)}"
+
     appointment_doc = {
         "id": appt_id,
+        "booking_ref": booking_ref,
         "token_no": next_token,
         "patient_id": patient_id,
         "patient_name": patient_name,
@@ -117,6 +125,7 @@ async def book_appointment_atomic(
         "est_wait_min": est_wait,
         "delay_min": delay_minutes,
         "expected_time": slot_start,
+        "email_status": "pending",
         "created_at": now_iso
     }
 
@@ -127,7 +136,7 @@ async def book_appointment_atomic(
     await log_audit(
         actor=patient_name,
         action="BOOK_APPOINTMENT",
-        details=f"Booked appointment {appt_id} with {doctor['name']} on {slot_date} at {slot_start} (Token #{next_token})",
+        details=f"Booked appointment {appt_id} ({booking_ref}) with {doctor['name']} on {slot_date} at {slot_start} (Token #{next_token})",
         target=appt_id
     )
 
@@ -137,14 +146,21 @@ async def book_appointment_atomic(
         title="Appointment Confirmed",
         message=f"Appointment confirmed with {doctor['name']} for {slot_date} at {slot_start} (Token #{next_token}).",
         type="notification",
-        payload={"appointment_id": appt_id, "doctor_id": doctor_id, "token_no": next_token}
+        payload={"appointment_id": appt_id, "doctor_id": doctor_id, "token_no": next_token, "booking_ref": booking_ref}
     )
 
     # 8. Recalculate queue & trigger live WebSocket updates
     await recalculate_queue(doctor_id, slot_date)
 
+    # 9. Asynchronously trigger booking confirmation email with QR code
+    try:
+        asyncio.create_task(send_appointment_email_async(appt_id, "confirmation"))
+    except Exception as e:
+        logger.warning(f"Could not enqueue confirmation email task: {e}")
+
     return AppointmentObject(
         id=appt_id,
+        booking_ref=booking_ref,
         token_no=next_token,
         patient_id=patient_id,
         patient_name=patient_name,
@@ -156,7 +172,8 @@ async def book_appointment_atomic(
         status="waiting",
         fee=float(doctor.get("fee", 0.0)),
         booked_for=booked_for_data,
-        queue=QueueInfo(position=position, est_wait_min=est_wait)
+        queue=QueueInfo(position=position, est_wait_min=est_wait),
+        email_status="pending"
     )
 
 async def cancel_appointment(appointment_id: str, patient_id: Optional[str] = None) -> dict:
@@ -228,6 +245,12 @@ async def cancel_appointment(appointment_id: str, patient_id: Optional[str] = No
         target=appointment_id
     )
 
+    # Trigger cancellation email
+    try:
+        asyncio.create_task(send_appointment_email_async(appointment_id, "cancellation"))
+    except Exception as e:
+        logger.warning(f"Could not enqueue cancellation email task: {e}")
+
     return {"success": True, "message": "Appointment cancelled successfully"}
 
 async def reschedule_appointment(appointment_id: str, new_slot_id: str, patient_id: str) -> AppointmentObject:
@@ -278,8 +301,15 @@ async def reschedule_appointment(appointment_id: str, new_slot_id: str, patient_
 
     updated_appt = await appts_col.find_one({"id": appointment_id})
     
+    # Trigger reschedule confirmation email
+    try:
+        asyncio.create_task(send_appointment_email_async(appointment_id, "reschedule"))
+    except Exception as e:
+        logger.warning(f"Could not enqueue reschedule email task: {e}")
+
     return AppointmentObject(
         id=updated_appt["id"],
+        booking_ref=updated_appt.get("booking_ref"),
         token_no=updated_appt["token_no"],
         patient_id=updated_appt["patient_id"],
         patient_name=updated_appt["patient_name"],
@@ -291,5 +321,6 @@ async def reschedule_appointment(appointment_id: str, new_slot_id: str, patient_
         status=updated_appt["status"],
         fee=float(updated_appt.get("fee", 0.0)),
         booked_for=updated_appt.get("booked_for", {"type": "self"}),
-        queue=QueueInfo(position=updated_appt.get("queue_position", 1), est_wait_min=updated_appt.get("est_wait_min", 0))
+        queue=QueueInfo(position=updated_appt.get("queue_position", 1), est_wait_min=updated_appt.get("est_wait_min", 0)),
+        email_status=updated_appt.get("email_status", "pending")
     )

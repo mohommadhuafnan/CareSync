@@ -8,13 +8,16 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#F97316', // vivid orange
-          hover: '#EA580C',
-          deep: '#C2410C',
-          soft: '#FFEDD5',
-          tint: '#FFF7ED',
+          DEFAULT: '#00A896', // Asiri Signature Teal / Green
+          hover: '#008C7D',
+          deep: '#006E62',
+          soft: '#CCF2ED',
+          tint: '#E6F7F5',
         },
-        'border-orange': '#FED7AA',
+        'border-teal': '#B2DFDB',
+        border: {
+          DEFAULT: '#E2E8F0',
+        },
         surface: '#FFFFFF',
         ink: {
           DEFAULT: '#1F2937',
@@ -26,21 +29,36 @@ export default {
           light: '#9CA3AF',
           dark: '#4B5563',
         },
-        // Authentic Asiri Health Brand Colors
+        success: {
+          DEFAULT: '#16A34A',
+          soft: '#DCFCE7',
+        },
+        warning: {
+          DEFAULT: '#F59E0B',
+          soft: '#FEF3C7',
+        },
+        danger: {
+          DEFAULT: '#E11D48',
+          soft: '#FFE4E6',
+        },
+        info: {
+          DEFAULT: '#0EA5E9',
+          soft: '#E0F2FE',
+        },
+        // Asiri hospital network specific exact colors
         asiri: {
-          navy: '#002b4c',
-          navyDark: '#071E3D',
-          teal: '#3fbcb9',
-          tealHover: '#47ccc8',
-          purple: '#8393ca',
-          purpleHover: '#7282b8',
-          pink: '#ea4b66',
+          navy: '#002B4C',      // Asiri Deep Navy Header/Footer
+          teal: '#00A896',      // Asiri Signature Teal
+          cyan: '#62D2C3',      // Asiri Mint Cyan accent
+          periwinkle: '#7E8CE0',// Lavender Periwinkle for Excellence Cards & Buttons
+          pink: '#E11D48',      // Breast cancer pink accent
+          darkNavy: '#001D33',  // Deepest Navy footer
+          softBg: '#F8FAFC',
         }
       },
       fontFamily: {
-        niramit: ['"Niramit"', 'sans-serif'],
-        heading: ['"Niramit"', '"Plus Jakarta Sans"', 'sans-serif'],
-        sans: ['"Niramit"', '"Inter"', 'sans-serif'],
+        heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['"Inter"', 'sans-serif'],
         body: ['"Inter"', 'sans-serif'],
       },
       borderRadius: {
@@ -49,8 +67,14 @@ export default {
         '3xl': '1.75rem',
       },
       boxShadow: {
-        'asiri': '0 4px 20px -2px rgba(0, 0, 0, 0.1), 0 2px 6px -1px rgba(0, 0, 0, 0.06)',
-      }
+        'teal-soft': '0 10px 25px -5px rgba(0, 168, 150, 0.12), 0 8px 10px -6px rgba(0, 168, 150, 0.08)',
+        'teal-glow': '0 0 20px rgba(0, 168, 150, 0.35)',
+        'card': '0 4px 20px -2px rgba(0, 43, 76, 0.06), 0 2px 6px -1px rgba(0, 43, 76, 0.04)',
+      },
+      animation: {
+        'pulse-subtle': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'float': 'float 6s ease-in-out infinite',
+      },
     },
   },
   plugins: [],

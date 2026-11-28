@@ -1,6 +1,29 @@
-// CareSync AI TypeScript Types - Fully aligned with API Contract
+﻿// CareSync AI TypeScript Types - Fully aligned with API Contract
 
-export type UserRole = 'patient' | 'doctor' | 'admin' | 'super';
+export type UserRole = 'patient' | 'doctor' | 'hospital_admin' | 'super_admin' | 'admin' | 'super';
+
+export function normalizeRole(role?: string | null): 'patient' | 'doctor' | 'hospital_admin' | 'super_admin' {
+  if (!role) return 'patient';
+  if (role === 'admin' || role === 'hospital_admin') return 'hospital_admin';
+  if (role === 'super' || role === 'super_admin') return 'super_admin';
+  if (role === 'doctor') return 'doctor';
+  return 'patient';
+}
+
+export function rolePortalPath(role?: string | null): string {
+  const norm = normalizeRole(role);
+  switch (norm) {
+    case 'doctor':
+      return '/doctor';
+    case 'hospital_admin':
+      return '/admin';
+    case 'super_admin':
+      return '/super';
+    case 'patient':
+    default:
+      return '/patient';
+  }
+}
 
 export interface User {
   id: string;
@@ -10,6 +33,7 @@ export interface User {
   hospital_id?: string | null;
   doctor_id?: string | null;
   phone?: string | null;
+  photo_url?: string | null;
 }
 
 export interface AuthState {
@@ -85,6 +109,7 @@ export interface QueueInfo {
 
 export interface Appointment {
   id: string;
+  booking_ref?: string;
   token_no: number;
   patient_id: string;
   patient_name: string;
@@ -100,12 +125,13 @@ export interface Appointment {
   date: string;
   start: string;
   end: string;
-  status: 'waiting' | 'in_consultation' | 'completed' | 'cancelled';
+  status: 'waiting' | 'in_consultation' | 'completed' | 'cancelled' | 'checked_in';
   fee: number;
   booked_for: BookedFor;
   queue: QueueInfo;
   delay_min?: number;
   expected_time?: string;
+  email_status?: 'sent' | 'failed' | 'pending';
 }
 
 export interface QueueStatusResponse {
@@ -189,7 +215,7 @@ export interface AgentTraceItem {
 }
 
 export interface AICard {
-  type: 'doctor' | 'slot' | 'quote' | 'referral';
+  type: 'doctor' | 'slot' | 'quote' | 'referral' | 'summary';
   data: Record<string, any>;
 }
 
@@ -224,3 +250,5 @@ export interface AIUploadResponse {
   urgency_note: string;
   disclaimer: string;
 }
+
+

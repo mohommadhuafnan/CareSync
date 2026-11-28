@@ -48,3 +48,12 @@ Thumbs.db
 
 # Agent directory
 .agents/
+
+# Service Account / Firebase Secrets
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Test outputs
+scripts/*.png
+scripts/*.html
+

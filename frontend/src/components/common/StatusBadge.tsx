@@ -34,7 +34,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ''
     case 'in_consultation':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-primary-deep border border-border-orange ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-primary-deep border border-teal-200 ${className}`}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
           In Consultation
@@ -54,9 +54,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ''
     case 'cancelled':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 ${className}`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+          <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
           Cancelled
         </span>
       );
@@ -64,8 +64,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ''
     case 'delayed':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border-2 border-red-500 animate-pulse ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 ${className}`}
         >
+          <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
           Delayed
         </span>
       );
@@ -73,9 +74,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ''
     case 'available':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 ${className}`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
           Available
         </span>
       );
@@ -83,8 +84,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ''
     case 'booked':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 ${className}`}
         >
+          <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
           Booked
         </span>
       );
@@ -92,10 +94,12 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ''
     default:
       return (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 capitalize ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 ${className}`}
         >
           {status}
         </span>
       );
   }
 };
+
+

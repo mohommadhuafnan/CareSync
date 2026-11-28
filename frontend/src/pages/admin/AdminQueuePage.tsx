@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { MOCK_DOCTORS, MOCK_APPOINTMENTS } from '@/api/mock';
 import { Activity, Clock, AlertTriangle, CheckCircle, User, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -91,7 +91,7 @@ export const AdminQueuePage: React.FC = () => {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-100 text-xs hover:border-orange-200 transition-colors"
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-100 text-xs hover:border-teal-200 transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="w-6 h-6 rounded-lg bg-primary-tint text-primary-deep font-bold flex items-center justify-center text-[10px]">
@@ -120,3 +120,5 @@ export const AdminQueuePage: React.FC = () => {
     </div>
   );
 };
+
+

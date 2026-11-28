@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { StatCard } from '@/components/common/StatCard';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { MOCK_APPOINTMENTS, MOCK_DOCTOR_STATS } from '@/api/mock';
@@ -37,7 +37,7 @@ export const DoctorDashboardPage: React.FC = () => {
       </div>
 
       {/* Waiting List Queue */}
-      <div className="bg-white p-6 rounded-2xl border border-orange-100 shadow-sm space-y-4">
+      <div className="bg-white p-6 rounded-2xl border border-teal-100 shadow-sm space-y-4">
         <h2 className="text-base font-bold font-heading text-ink">Active Patient Queue</h2>
         <div className="space-y-3">
           {MOCK_APPOINTMENTS.map((apt) => (
@@ -68,3 +68,5 @@ export const DoctorDashboardPage: React.FC = () => {
     </div>
   );
 };
+
+

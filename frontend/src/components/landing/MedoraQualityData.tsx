@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 const STATS = [
   { value: '94.82%', label: 'Patient Satisfaction Rate on Services' },
@@ -41,3 +41,5 @@ export const AsiriQualityData: React.FC = () => {
     </section>
   );
 };
+
+

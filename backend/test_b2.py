@@ -72,7 +72,7 @@ async def run_b2_verification():
         detail = res.json()
         assert detail["id"] == "doc-1"
         assert detail["hospital"]["id"] == "hosp-1"
-        assert detail["hospital"]["name"] == "Asiri Central Hospital"
+        assert detail["hospital"]["name"] == "Medora Central Hospital"
         print(f"  -> Profile verified: {detail['name']} at {detail['hospital']['name']}")
         
         # 7. Get Doctor Slots

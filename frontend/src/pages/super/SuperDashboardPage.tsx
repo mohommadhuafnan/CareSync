@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { StatCard } from '@/components/common/StatCard';
 import { MOCK_SUPER_STATS } from '@/api/mock';
 import { Building2, Stethoscope, Users, Calendar, Bot } from 'lucide-react';
@@ -23,7 +23,7 @@ export const SuperDashboardPage: React.FC = () => {
       </div>
 
       {/* Multi-agent telemetry preview */}
-      <div className="p-6 rounded-2xl bg-white border border-orange-100 shadow-sm space-y-4">
+      <div className="p-6 rounded-2xl bg-white border border-teal-100 shadow-sm space-y-4">
         <div className="flex items-center gap-2">
           <Bot className="w-5 h-5 text-primary" />
           <h2 className="text-base font-bold font-heading text-ink">
@@ -55,3 +55,5 @@ export const SuperDashboardPage: React.FC = () => {
     </div>
   );
 };
+
+

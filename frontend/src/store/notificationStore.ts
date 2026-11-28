@@ -1,34 +1,29 @@
-import { create } from 'zustand';
+﻿import { create } from 'zustand';
 import { NotificationItem } from '@/types';
+import { apiClient } from '@/api/client';
 
 interface NotificationStore {
   notifications: NotificationItem[];
   unreadCount: number;
+  fetchNotifications: () => Promise<void>;
   addNotification: (item: Omit<NotificationItem, 'id' | 'created_at' | 'is_read'>) => void;
-  markAsRead: (id: string) => void;
-  markAllAsRead: () => void;
+  markAsRead: (id: string) => Promise<void>;
+  markAllAsRead: () => Promise<void>;
 }
 
 export const useNotificationStore = create<NotificationStore>((set, get) => ({
-  notifications: [
-    {
-      id: 'notif-1',
-      title: 'Queue Position Advanced',
-      message: 'Token #6 with Dr. Anura Bandara is now 2nd in line. Estimated wait: 14 mins.',
-      type: 'queue_update',
-      is_read: false,
-      created_at: new Date(Date.now() - 5 * 60000).toISOString(),
-    },
-    {
-      id: 'notif-2',
-      title: 'Clinic on Schedule',
-      message: 'Asiri Central Cardiology Clinic is running smoothly with 0 min delay.',
-      type: 'general',
-      is_read: true,
-      created_at: new Date(Date.now() - 35 * 60000).toISOString(),
-    },
-  ],
-  unreadCount: 1,
+  notifications: [],
+  unreadCount: 0,
+  fetchNotifications: async () => {
+    try {
+      const res = await apiClient.get('/notifications/me');
+      const list: NotificationItem[] = res.data || [];
+      const unread = list.filter((n) => !n.is_read).length;
+      set({ notifications: list, unreadCount: unread });
+    } catch {
+      // Fallback if not authenticated or error
+    }
+  },
   addNotification: (item) => {
     const newNotif: NotificationItem = {
       ...item,
@@ -41,7 +36,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       unreadCount: state.unreadCount + 1,
     }));
   },
-  markAsRead: (id) => {
+  markAsRead: async (id) => {
     set((state) => {
       const updated = state.notifications.map((n) =>
         n.id === id ? { ...n, is_read: true } : n
@@ -51,11 +46,23 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
         unreadCount: updated.filter((n) => !n.is_read).length,
       };
     });
+    try {
+      await apiClient.patch(`/notifications/${id}/read`);
+    } catch {
+      // Ignore background error
+    }
   },
-  markAllAsRead: () => {
+  markAllAsRead: async () => {
     set((state) => ({
       notifications: state.notifications.map((n) => ({ ...n, is_read: true })),
       unreadCount: 0,
     }));
+    try {
+      await apiClient.patch('/notifications/read-all');
+    } catch {
+      // Ignore background error
+    }
   },
 }));
+
+

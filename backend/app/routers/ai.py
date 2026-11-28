@@ -46,7 +46,8 @@ async def ai_chat(
         message=req.message,
         conversation_id=conv_id,
         current_user=current_user,
-        language_override=req.language or "en"
+        language_override=req.language or "en",
+        model_override=req.model
     )
 
 # 2. Confirm Pending Action

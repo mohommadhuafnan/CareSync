@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { MOCK_DOCTORS } from '@/api/mock';
 import { Calendar, Clock, Plus, Sparkles, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -134,7 +134,7 @@ export const AdminSchedulesPage: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-orange-500/25 hover:bg-primary-hover transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl font-bold bg-primary text-white text-xs shadow-md shadow-teal-500/25 hover:bg-primary-hover transition-colors flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               <span>Generate & Publish Schedule</span>
@@ -161,7 +161,7 @@ export const AdminSchedulesPage: React.FC = () => {
             {previewSlots.map((s) => (
               <div
                 key={s.token}
-                className="p-3 rounded-2xl bg-primary-tint/50 border border-orange-100 hover:border-primary transition-colors space-y-1"
+                className="p-3 rounded-2xl bg-primary-tint/50 border border-teal-100 hover:border-primary transition-colors space-y-1"
               >
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-extrabold text-primary-deep">Token #{s.token}</span>
@@ -181,3 +181,5 @@ export const AdminSchedulesPage: React.FC = () => {
     </div>
   );
 };
+
+

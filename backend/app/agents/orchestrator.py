@@ -13,7 +13,9 @@ from app.database import (
     get_conversations_collection,
     get_doctors_collection,
     get_slots_collection,
-    get_hospitals_collection
+    get_hospitals_collection,
+    get_appointments_collection,
+    get_family_members_collection
 )
 from app.models.schemas import (
     AIChatResponse,
@@ -86,53 +88,346 @@ async def save_booking_session(session: dict):
         upsert=True
     )
 
-async def extract_entities_with_llm_or_fallback(message: str, current_collected: dict) -> Dict[str, Any]:
+async def extract_entities_with_llm_or_fallback(
+    message: str,
+    current_collected: dict,
+    model_override: Optional[str] = None
+) -> Tuple[Dict[str, Any], str, int]:
+    t0 = time.time()
     # 1. Fallback regex/keyword extraction as reliable, instantaneous baseline
     extracted = parse_intent_and_entities(message)
+    model_used = "rules"
     
     # 2. Attempt Gemini structured extraction if API key configured
-    if settings.GEMINI_API_KEY and len(message.split()) > 3:
+    if settings.GEMINI_API_KEY:
+        primary_model = "gemini-flash-lite-latest"
+        candidates = [primary_model, "gemini-flash-latest", "gemini-pro-latest"]
+
+        today_str = date.today().isoformat()
         prompt = (
-            f"You are a medical triage and booking intent extraction system for a Sri Lankan hospital network.\n"
-            f"Today's date is {date.today().isoformat()}.\n"
+            f"You are a medical triage and booking intent extraction system for a Sri Lankan hospital network (Medora / CareSync).\n"
+            f"Today's date is {today_str}.\n"
+            f"Current booking context collected so far: {current_collected}\n"
             f"Patient message: \"{message}\"\n"
             f"Extract any mentioned entities into strict JSON with fields:\n"
-            f"- specialty: string or null\n"
-            f"- date: ISO YYYY-MM-DD or null (resolve 'tomorrow' against {date.today().isoformat()})\n"
+            f"- specialty: string or null (e.g. 'Cardiology', 'General Medicine', 'Dermatology', 'Pediatrics', 'Orthopedics', 'ENT', 'Neurology', 'Gynecology')\n"
+            f"- date: ISO YYYY-MM-DD or null (resolve 'tomorrow', 'today', 'in 2 days' against {today_str})\n"
             f"- period: 'morning' | 'afternoon' | 'evening' or null\n"
             f"- doctor_name: string or null\n"
+            f"- slot_time: 'HH:MM' or null\n"
+            f"- slot_id: string or null\n"
             f"- max_budget: number or null\n"
             f"- booked_for: 'self' | 'family' or null\n"
+            f"- quote_acknowledged: boolean or null\n"
+            f"- approve: boolean or null\n"
             f"- reason: brief description of patient's symptoms/reason in their own words or null\n"
             f"Respond ONLY with valid JSON."
         )
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent?key={settings.GEMINI_API_KEY}"
-        try:
-            async with httpx.AsyncClient(timeout=2.0) as client:
-                res = await client.post(
-                    url,
-                    headers={"Content-Type": "application/json"},
-                    json={"contents": [{"parts": [{"text": prompt}]}]}
-                )
-                if res.status_code == 200:
-                    content = res.json()["candidates"][0]["content"]["parts"][0]["text"]
-                    json_str = re.search(r'\{.*\}', content, re.DOTALL)
-                    if json_str:
-                        import json
-                        data = json.loads(json_str.group(0))
-                        for k, v in data.items():
-                            if v is not None and k not in extracted:
-                                extracted[k] = v
-        except Exception:
-            pass
+
+        for cand in candidates:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{cand}:generateContent?key={settings.GEMINI_API_KEY}"
+            try:
+                async with httpx.AsyncClient(timeout=2.5) as client:
+                    res = await client.post(
+                        url,
+                        headers={"Content-Type": "application/json"},
+                        json={"contents": [{"parts": [{"text": prompt}]}]}
+                    )
+                    if res.status_code == 200:
+                        content = res.json()["candidates"][0]["content"]["parts"][0]["text"]
+                        json_str = re.search(r'\{.*\}', content, re.DOTALL)
+                        if json_str:
+                            import json
+                            data = json.loads(json_str.group(0))
+                            for k, v in data.items():
+                                if v is not None and (k not in extracted or not extracted[k]):
+                                    extracted[k] = v
+                        model_used = cand
+                        break
+                    elif res.status_code == 429:
+                        logger.warning(f"Gemini model {cand} reached quota limit (429), trying fallback...")
+                        continue
+            except Exception as e:
+                logger.warning(f"Gemini extraction error on {cand}: {e}")
+                continue
                 
-    return extracted
+    latency_ms = int((time.time() - t0) * 1000)
+    return extracted, model_used, latency_ms
+
+def is_patient_inquiry(message: str) -> bool:
+    msg = message.lower().strip()
+    
+    # Direct slot booking actions should NOT be intercepted as general inquiry
+    booking_commands = [
+        "book appointment", "book slot", "book a slot", "book doctor", "book with",
+        "i want to book", "i need to book", "schedule an appointment", "schedule consultation",
+        "reserve slot", "reserve appointment", "select slot", "confirm booking"
+    ]
+    if any(cmd in msg for cmd in booking_commands):
+        return False
+
+    # Check for question marks or keywords related to patient status, prep, doctors, FAQs
+    inquiry_keywords = [
+        "what", "who", "when", "where", "how", "why", "which", "is there", "do i", "can i", "should i",
+        "token", "queue", "wait", "waiting", "line", "position", "turn",
+        "appointment", "appointments", "consultation", "consultations", "visit", "visits", "schedule",
+        "doctor", "doctors", "dr.", "dr ", "specialist",
+        "family", "profile", "profiles", "member", "members", "mother", "father", "son", "daughter", "child", "wife", "spouse",
+        "water", "eat", "drink", "fasting", "food", "prep", "bring", "document", "documents", "nic", "id",
+        "hospital", "medora", "asiri", "location", "address", "phone", "contact", "emergency", "hotline",
+        "delay", "delayed", "late", "timing", "hours", "visiting",
+        "cancel", "reschedule", "fee", "cost", "price", "charge",
+        "hello", "hi", "hey", "ayubowan", "vanakkam", "help", "about", "what can you do", "advice"
+    ]
+    
+    return "?" in msg or any(k in msg for k in inquiry_keywords)
+
+async def handle_patient_inquiry(
+    message: str,
+    current_user: dict,
+    lang: str,
+    conversation_id: str,
+    model_override: Optional[str] = None
+) -> Optional[AIChatResponse]:
+    t0 = time.time()
+    user_id = current_user["id"]
+    patient_name = current_user.get("name", "Kamal Perera")
+    today_str = date.today().isoformat()
+    
+    appts_col = get_appointments_collection()
+    family_col = get_family_members_collection()
+    
+    # 1. Fetch patient's live hospital records
+    today_appts = await appts_col.find({
+        "patient_id": user_id,
+        "date": today_str
+    }).sort("token_no", 1).to_list(10)
+    
+    active_today = [a for a in today_appts if a.get("status") in ["waiting", "in_consultation"]]
+    primary_appt = active_today[0] if active_today else (today_appts[0] if today_appts else None)
+    
+    upcoming_appts = await appts_col.find({
+        "patient_id": user_id,
+        "date": {"$gt": today_str},
+        "status": {"$in": ["waiting", "in_consultation"]}
+    }).sort("date", 1).to_list(10)
+    
+    family_members = await family_col.find({"patient_id": user_id}).to_list(10)
+    
+    # Format records for context
+    today_desc_list = []
+    for a in today_appts:
+        doc_info = a.get("doctor", {})
+        today_desc_list.append(
+            f"Doctor: {doc_info.get('name', 'Consultant')} ({doc_info.get('specialty', 'Specialist')}), "
+            f"Token #{a.get('token_no')}, Status: {a.get('status')}, "
+            f"Live Queue Position: {a.get('queue_position', 1)} in line, "
+            f"Est. Wait Time: {a.get('est_wait_min', 0)} mins, "
+            f"Scheduled Start: {a.get('start', 'N/A')}, Fee: Rs. {a.get('fee', 0)} LKR"
+        )
+    today_context_str = "; ".join(today_desc_list) if today_desc_list else "No consultations scheduled for today."
+    
+    upcoming_desc_list = []
+    for a in upcoming_appts:
+        doc_info = a.get("doctor", {})
+        upcoming_desc_list.append(
+            f"Date: {a.get('date')} at {a.get('start')}, Doctor: {doc_info.get('name')} ({doc_info.get('specialty')}), Token #{a.get('token_no')}"
+        )
+    upcoming_context_str = "; ".join(upcoming_desc_list) if upcoming_desc_list else "No upcoming consultations scheduled."
+    
+    fam_desc_list = [f"{m.get('name')} ({m.get('relation', 'Family')})" for m in family_members]
+    fam_context_str = ", ".join(fam_desc_list) if fam_desc_list else "None registered yet."
+    
+    # 2. Try Gemini with rich live context
+    ai_reply = None
+    model_used = "rules"
+    
+    if settings.GEMINI_API_KEY:
+        primary_model = "gemini-flash-lite-latest"
+        prompt = (
+            f"You are CareSync AI, the patient concierge and clinical navigation assistant for Medora Central Hospital, Colombo.\n"
+            f"You are answering patient: {patient_name} (ID: {user_id}).\n\n"
+            f"PATIENT'S REAL-TIME RECORDS:\n"
+            f"- Today's Date: {today_str}\n"
+            f"- Today's Scheduled Consultations: {today_context_str}\n"
+            f"- Upcoming Consultations: {upcoming_context_str}\n"
+            f"- Registered Family Profiles: {fam_context_str}\n"
+            f"- Hospital: Medora Central Hospital, 123 Hospital Road, Colombo. Outpatient Channeling: 8:00 AM - 8:00 PM. 24/7 Emergency & Trauma Center (Hotline: 1990 / +94 11 456 7890).\n\n"
+            f"PATIENT'S QUESTION: \"{message}\"\n\n"
+            f"INSTRUCTIONS:\n"
+            f"1. Give a direct, accurate, friendly, and complete answer grounded strictly in their actual records above.\n"
+            f"2. If they ask about token numbers, wait times, doctors, appointments, or family, cite their exact records.\n"
+            f"3. If they ask about preparation (e.g. drinking water, fasting, what to bring, arrival time):\n"
+            f"   - Water: Drinking plain water is completely safe and encouraged for routine consults.\n"
+            f"   - Fasting: Only needed if doctor or lab ordered specific fasting tests (e.g. FBS or Lipid Profile).\n"
+            f"   - Arrival & Docs: Arrive 15 minutes before slot with National ID (NIC) and prior medical reports/prescriptions.\n"
+            f"4. If they ask about delays, cancellation, rescheduling, or hospital location, provide clear guidance.\n"
+            f"5. Answer in the patient's language ({'Sinhala' if lang=='si' else 'Tamil' if lang=='ta' else 'English'}). Be empathetic, concise, and clinically sound."
+        )
+        
+        candidates = [primary_model, "gemini-flash-latest", "gemini-pro-latest"]
+        for cand in candidates:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{cand}:generateContent?key={settings.GEMINI_API_KEY}"
+            try:
+                async with httpx.AsyncClient(timeout=4.0) as client:
+                    res = await client.post(
+                        url,
+                        headers={"Content-Type": "application/json"},
+                        json={"contents": [{"parts": [{"text": prompt}]}]}
+                    )
+                    if res.status_code == 200:
+                        text_resp = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                        if text_resp:
+                            ai_reply = text_resp
+                            model_used = cand
+                            break
+            except Exception as e:
+                logger.warning(f"Patient inquiry Gemini call error on {cand}: {e}")
+                continue
+
+    # 3. Deterministic Local Fallback if Gemini not available or failed
+    if not ai_reply:
+        msg_lower = message.lower()
+        if any(k in msg_lower for k in ["token", "number", "queue", "line", "position", "wait", "waiting", "how long"]):
+            if primary_appt:
+                doc_name = primary_appt.get("doctor", {}).get("name", "Doctor")
+                spec = primary_appt.get("doctor", {}).get("specialty", "Specialist")
+                tok = primary_appt.get("token_no", 1)
+                pos = primary_appt.get("queue_position", 1)
+                wait_m = primary_appt.get("est_wait_min", 0)
+                ai_reply = (
+                    f"Hello {patient_name}, your consultation today at Medora Central Hospital is with {doc_name} ({spec}).\n\n"
+                    f"• **Token Number:** #{tok}\n"
+                    f"• **Live Queue Position:** {pos} in line\n"
+                    f"• **Estimated Wait Time:** {wait_m} minutes\n"
+                    f"• **Status:** {primary_appt.get('status', 'waiting').capitalize()}\n\n"
+                    f"You can track live queue movements in real time under the 'Live Queue' tab."
+                )
+            else:
+                ai_reply = f"Hello {patient_name}, you do not have any active appointments in the live queue for today. Would you like to book a specialist consultation?"
+        elif any(k in msg_lower for k in ["appointment", "appointments", "consultation", "visit", "schedule", "when"]):
+            if today_appts or upcoming_appts:
+                lines = [f"Hello {patient_name}, here is your current consultation schedule:"]
+                if today_appts:
+                    lines.append("\n**Today's Consultations:**")
+                    for a in today_appts:
+                        doc = a.get("doctor", {})
+                        lines.append(f"• **{doc.get('name')}** ({doc.get('specialty')}) at {a.get('start')} - Token #{a.get('token_no')} ({a.get('status')})")
+                if upcoming_appts:
+                    lines.append("\n**Upcoming Consultations:**")
+                    for a in upcoming_appts:
+                        doc = a.get("doctor", {})
+                        lines.append(f"• **{doc.get('name')}** ({doc.get('specialty')}) on {a.get('date')} at {a.get('start')} - Token #{a.get('token_no')}")
+                ai_reply = "\n".join(lines)
+            else:
+                ai_reply = f"Hello {patient_name}, you have no upcoming appointments scheduled. Would you like to find a doctor or book a consultation?"
+        elif any(k in msg_lower for k in ["doctor", "who is", "specialist"]):
+            if primary_appt:
+                doc = primary_appt.get("doctor", {})
+                ai_reply = (
+                    f"Your attending physician today is **{doc.get('name', 'Dr. Anura Bandara')}**, Specialist in **{doc.get('specialty', 'Cardiology')}** at Medora Central Hospital.\n"
+                    f"Your scheduled consultation time is {primary_appt.get('start', '10:00 AM')} (Token #{primary_appt.get('token_no', 1)})."
+                )
+            else:
+                ai_reply = f"Hello {patient_name}, you do not have a doctor assigned today. We have specialists available across Cardiology, Dermatology, Pediatrics, Orthopedics, and General Medicine."
+        elif any(k in msg_lower for k in ["family", "child", "son", "daughter", "mother", "father", "spouse", "wife"]):
+            if family_members:
+                f_list = [f"• **{m.get('name')}** - {m.get('relation', 'Family')}" for m in family_members]
+                ai_reply = (
+                    f"Hello {patient_name}, you currently have {len(family_members)} family members registered in your CareSync profile:\n\n"
+                    + "\n".join(f_list) +
+                    f"\n\nYou can book appointments on their behalf anytime by choosing 'Book for Family'."
+                )
+            else:
+                ai_reply = f"Hello {patient_name}, you haven't added any family members to your profile yet. You can add family profiles under the 'Family Members' menu to manage their appointments seamlessly."
+        elif any(k in msg_lower for k in ["water", "drink", "eat", "fasting", "food", "prep", "bring", "document", "nic"]):
+            ai_reply = (
+                f"Hello {patient_name}, here is your clinical preparation guide for your consultation at Medora Central Hospital:\n\n"
+                f"• **Drinking Water:** Plain water is completely fine and safe to drink before routine consultations.\n"
+                f"• **Fasting:** Fasting is only necessary if your doctor has specifically requested fasting lab investigations (such as Fasting Blood Sugar or Lipid Profile).\n"
+                f"• **Documents to Bring:** Please bring your National Identity Card (NIC) or Passport, along with any previous prescriptions, lab reports, or discharge summaries.\n"
+                f"• **Arrival:** We recommend arriving 15 minutes before your scheduled slot for quick electronic check-in."
+            )
+        elif any(k in msg_lower for k in ["hospital", "location", "address", "where", "visiting", "hours", "contact", "phone", "hotline"]):
+            ai_reply = (
+                f"**Medora Central Hospital, Colombo**\n\n"
+                f"• **Location:** 123 Hospital Road, Colombo, Sri Lanka\n"
+                f"• **Specialist Outpatient Clinics:** 8:00 AM – 8:00 PM daily\n"
+                f"• **Emergency & Trauma Center:** 24/7 Open\n"
+                f"• **Emergency Hotline:** 1990 (National Ambulance) or +94 11 456 7890\n"
+                f"• **General Inquiries:** info@medorahospital.lk"
+            )
+        elif any(k in msg_lower for k in ["delay", "delayed", "late"]):
+            if primary_appt:
+                delay = primary_appt.get("delay_min", 0)
+                if delay > 0:
+                    ai_reply = f"Notice: The clinic is currently running approximately {delay} minutes behind schedule. Your estimated wait time is {primary_appt.get('est_wait_min', 0)} mins."
+                else:
+                    ai_reply = f"Good news: Your doctor's clinic is currently running on schedule with 0 minutes delay!"
+            else:
+                ai_reply = "All Medora Central clinics are currently operating smoothly on schedule."
+        elif any(k in msg_lower for k in ["cancel", "reschedule"]):
+            ai_reply = "You can easily reschedule or cancel an appointment by navigating to 'My Appointments' or by telling me which appointment you wish to change."
+        else:
+            ai_reply = (
+                f"Ayubowan {patient_name}! I am your CareSync AI Health Assistant at Medora Central Hospital.\n\n"
+                f"I can help you:\n"
+                f"1. Check your live token number, queue position & estimated wait time.\n"
+                f"2. View today's and upcoming doctor consultations.\n"
+                f"3. Manage appointments for your registered family members.\n"
+                f"4. Provide visit preparation guidance and hospital directions.\n"
+                f"5. Search specialist doctors and schedule new consultations.\n\n"
+                f"How may I assist you right now?"
+            )
+
+    # 4. Attach relevant summary card if active appointment exists
+    cards: List[AICard] = []
+    if primary_appt:
+        cards.append(AICard(
+            type="summary",
+            data={
+                "title": f"Token #{primary_appt.get('token_no', 1)} Consultation",
+                "doctor": primary_appt.get("doctor", {}).get("name", "Dr. Anura Bandara"),
+                "specialty": primary_appt.get("doctor", {}).get("specialty", "Cardiology"),
+                "hospital": "Medora Central Hospital",
+                "position": primary_appt.get("queue_position", 1),
+                "est_wait": f"{primary_appt.get('est_wait_min', 0)} mins",
+                "time": primary_appt.get("start", "10:00 AM"),
+                "date": primary_appt.get("date", today_str),
+                "status": primary_appt.get("status", "waiting")
+            }
+        ))
+
+    quick_replies = [
+        "What is my token number?",
+        "How long is my wait time?",
+        "Can I drink water before visit?",
+        "Who is my doctor today?",
+        "Book a new consultation"
+    ]
+
+    latency_ms = int((time.time() - t0) * 1000)
+    agent_traces = [
+        AgentTraceItem(agent="MasterOrchestrator", tool=f"patient_inquiry_agent [{model_used}]", status="success", ms=latency_ms),
+        AgentTraceItem(agent="QueueMonitoringAgent", tool="fetchLiveQueueStatus", status="success", ms=8)
+    ]
+
+    return AIChatResponse(
+        conversation_id=conversation_id,
+        reply=ai_reply,
+        cards=cards,
+        quick_replies=quick_replies,
+        booking_session=None,
+        pending_action=None,
+        agent_trace=agent_traces
+    )
 
 async def process_conversational_chat(
     message: str,
     conversation_id: str,
     current_user: dict,
-    language_override: Optional[str] = "en"
+    language_override: Optional[str] = "en",
+    model_override: Optional[str] = None
 ) -> AIChatResponse:
     t_start = time.time()
     user_id = current_user["id"]
@@ -183,15 +478,47 @@ async def process_conversational_chat(
             ]
         )
 
+    # 2.5 PATIENT INQUIRY & QUESTION ANSWERING (Grounded in Patient Context)
+    if is_patient_inquiry(message):
+        inquiry_resp = await handle_patient_inquiry(
+            message=message,
+            current_user=current_user,
+            lang=lang,
+            conversation_id=conversation_id,
+            model_override=model_override
+        )
+        if inquiry_resp:
+            return inquiry_resp
+
     # 3. ENTITY EXTRACTION
-    new_entities = await extract_entities_with_llm_or_fallback(message, collected)
+    new_entities, model_used, llm_ms = await extract_entities_with_llm_or_fallback(
+        message=message,
+        current_collected=collected,
+        model_override=model_override
+    )
     
-    # Filter out generic assumption of "General Medicine" when user only said "doctor"
+    # Filter out generic assumption of "General Medicine" ONLY when user said "doctor" vaguely without specifying
     if new_entities.get("specialty"):
-        spec_lower = str(new_entities["specialty"]).lower()
-        if spec_lower in ["doctor", "medicine", "general medicine"]:
-            if not any(k in message.lower() for k in ["general physician", "fever", "cough", "cold", "flu", "checkup", "gp"]):
-                new_entities["specialty"] = None
+        spec_lower = str(new_entities["specialty"]).lower().strip()
+        if spec_lower in ["doctor", "medicine"]:
+            new_entities["specialty"] = None
+        elif spec_lower == "general medicine" and message.strip().lower() in [
+            "doctor", "i need a doctor", "see a doctor", "find a doctor", "doctor please"
+        ]:
+            new_entities["specialty"] = None
+
+    # Resolve doctor by name if doctor_name was extracted or mentioned
+    if not new_entities.get("doctor_id") and (new_entities.get("doctor_name") or any(k in message.lower() for k in ["dr.", "dr ", "doctor"])):
+        docs_col = get_doctors_collection()
+        all_docs = await docs_col.find({}).to_list(100)
+        search_target = (new_entities.get("doctor_name") or message).lower()
+        for d in all_docs:
+            d_name = d["name"].lower()
+            last_name = d_name.split()[-1]
+            first_name = d_name.split()[1] if len(d_name.split()) > 1 else ""
+            if d_name in search_target or (len(last_name) > 3 and last_name in search_target) or (len(first_name) > 3 and first_name in search_target):
+                new_entities["doctor_id"] = d["id"]
+                break
     
     # 4. DETERMINISTIC STATE MACHINE: MERGE & VALIDATE
     # Date change invalidates dependent slot_id
@@ -234,8 +561,8 @@ async def process_conversational_chat(
     if "quote_acknowledged" in new_entities and new_entities["quote_acknowledged"]:
         collected["quote_acknowledged"] = True
 
-    # Check for direct slot selection by matching time if doctor & date known
-    if "slot_time" in new_entities and collected.get("doctor_id") and collected.get("date"):
+    # Check for direct slot selection by matching time or slot id if doctor & date known
+    if not collected.get("slot_id") and "slot_time" in new_entities and collected.get("doctor_id") and collected.get("date"):
         slots_col = get_slots_collection()
         matched_slot = await slots_col.find_one({
             "doctor_id": collected["doctor_id"],
@@ -251,6 +578,14 @@ async def process_conversational_chat(
     agent_traces: List[AgentTraceItem] = []
     quick_replies: List[str] = []
     pending_action: Optional[PendingAction] = None
+
+    if model_used != "rules":
+        agent_traces.append(AgentTraceItem(
+            agent="GeminiAgent",
+            tool=f"intentExtraction [{model_used}]",
+            status="success",
+            ms=llm_ms
+        ))
 
     # Priority 1: Specialty
     if not collected.get("specialty"):

@@ -16,12 +16,12 @@ export const Logo: React.FC<LogoProps> = ({
   white = false,
 }) => {
   const iconSizes = {
-    sm: 'w-7 h-7 rounded-lg',
-    md: 'w-9 h-9 rounded-xl',
-    lg: 'w-12 h-12 rounded-2xl',
+    sm: 'w-8 h-8 rounded-lg',
+    md: 'w-10 h-10 rounded-xl',
+    lg: 'w-13 h-13 rounded-2xl',
   };
 
-  const symbolSizes = {
+  const svgSizes = {
     sm: 'w-4 h-4',
     md: 'w-5 h-5',
     lg: 'w-7 h-7',
@@ -35,29 +35,33 @@ export const Logo: React.FC<LogoProps> = ({
 
   return (
     <Link to="/" className={`inline-flex items-center gap-2.5 group ${className}`}>
-      {/* Orange rounded square with HeartPulse */}
+      {/* Asiri Green/Teal rounded square with HeartPulse icon */}
       <div
-        className={`${iconSizes[size]} bg-gradient-to-tr from-primary to-amber-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform duration-200`}
+        className={`${iconSizes[size]} flex items-center justify-center shrink-0 shadow-md transition-transform duration-200 group-hover:scale-105 ${
+          white
+            ? 'bg-white/20 backdrop-blur-md border border-white/30 text-white'
+            : 'bg-gradient-to-br from-[#00A896] to-[#00897B] text-white shadow-teal-500/20'
+        }`}
       >
-        <HeartPulse className={`${symbolSizes[size]} text-white`} strokeWidth={2.5} />
+        <HeartPulse className={`${svgSizes[size]} animate-pulse`} />
       </div>
 
       <div className="flex flex-col">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 leading-none">
           <span
-            className={`${textSizes[size]} font-heading font-extrabold tracking-tight ${
-              white ? 'text-white' : 'text-ink'
+            className={`${textSizes[size]} font-heading font-black tracking-tight ${
+              white ? 'text-white' : 'text-[#002B4C]'
             }`}
           >
             CareSync
           </span>
-          <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-primary text-white uppercase tracking-wider">
+          <span className={`${textSizes[size]} font-heading font-black tracking-tight ${white ? 'text-teal-200' : 'text-[#00A896]'}`}>
             AI
           </span>
         </div>
         {showTagline && (
-          <span className={`text-[10px] tracking-wide ${white ? 'text-orange-100' : 'text-muted'}`}>
-            One Conversation. Complete Healthcare.
+          <span className={`text-[9px] font-bold tracking-[0.18em] uppercase mt-0.5 ${white ? 'text-teal-100' : 'text-[#6B7280]'}`}>
+            Healthcare Orchestration
           </span>
         )}
       </div>

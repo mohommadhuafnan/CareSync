@@ -25,14 +25,14 @@ export const StatCard: React.FC<StatCardProps> = ({
     <div
       className={`p-6 rounded-2xl bg-white border transition-all duration-200 ${
         highlight
-          ? 'border-primary/40 shadow-orange-soft ring-1 ring-primary/20'
+          ? 'border-primary/40 shadow-teal-soft ring-1 ring-primary/20'
           : 'border-slate-100 shadow-sm hover:shadow-md'
       }`}
     >
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-muted">{title}</span>
         {Icon && (
-          <div className="w-10 h-10 rounded-xl bg-primary-tint flex items-center justify-center text-primary">
+          <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-primary">
             <Icon className="w-5 h-5" />
           </div>
         )}
@@ -55,3 +55,5 @@ export const StatCard: React.FC<StatCardProps> = ({
     </div>
   );
 };
+
+

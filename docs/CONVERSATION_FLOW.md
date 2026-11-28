@@ -96,7 +96,7 @@ When one or more booking fields are missing, the backend always queries in this 
 > **Patient**: *"Tomorrow morning"*  
 > **Assistant**: *"Here are the top-rated Cardiology specialists available. Which doctor would you like to consult?"*  
 > **Cards**:  
-> - `Dr. Anura Bandara` (Asiri Central Hospital, Rating: 4.9, Fee: LKR 3,500)  
+> - `Dr. Anura Bandara` (Medora Central Hospital, Rating: 4.9, Fee: LKR 3,500)  
 > - `Dr. Nishantha Silva` (Kandy Private Hospital, Rating: 4.8, Fee: LKR 3,800)  
 > **Session**: `date: 2026-11-29`, `period: morning`, `stage: options`, `missing: [doctor_id, slot_id, quote_acknowledged]`, `progress: 55%`  
 > **Quick Replies**: `["Dr. Anura Bandara", "Dr. Nishantha Silva"]`

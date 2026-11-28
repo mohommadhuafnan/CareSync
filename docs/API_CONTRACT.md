@@ -14,8 +14,18 @@ Currency: `LKR` | Date Format: `YYYY-MM-DD` | Time Format: `HH:mm` (24h)
 - **`POST /api/auth/login`**
   - Body: `{ email: str, password: str }`
   - Response (200): `{ token: str, user: UserObject }`
+- **`POST /api/auth/firebase`**
+  - Body: `{ id_token: str, name?: str, phone?: str }`
+  - Response (200): `{ token: str, user: UserObject, is_new_user: bool }`
+  - Notes:
+    - Verifies the Firebase ID token server-side via `firebase-admin`.
+    - Upserts user into MongoDB. New accounts strictly assigned role `patient`.
+    - Existing staff/admin accounts signing in via Firebase preserve their assigned role.
+    - Rejects disabled users with 403 Forbidden.
+    - Rejects unverified email/password signups with 403 Forbidden.
+    - Issues a standard CareSync application JWT token.
 - **`GET /api/auth/me`** (Requires Bearer JWT)
-  - Response (200): `{ id: str, name: str, email: str, role: "patient"|"doctor"|"hospital_admin"|"super_admin", hospital_id?: str, doctor_id?: str, phone?: str }`
+  - Response (200): `{ id: str, name: str, email: str, role: "patient"|"doctor"|"hospital_admin"|"super_admin", hospital_id?: str, doctor_id?: str, phone?: str, photo_url?: str }`
 
 ---
 
@@ -50,14 +60,52 @@ Currency: `LKR` | Date Format: `YYYY-MM-DD` | Time Format: `HH:mm` (24h)
     ```
 - **`POST /api/appointments`** (Atomic Slot Booking)
   - Body: `{ doctor_id: str, slot_id: str, booked_for?: { type: "self"|"family", family_member_id?: str }, consent?: bool }`
-  - Response (200): `AppointmentObject` (contains `token_no`, `queue: { position, est_wait_min }`, `delay_min`, `expected_time`)
+  - Response (200): `AppointmentObject`
+    - Contains: `id`, `booking_ref` (e.g. `CS-20261128-0007`), `token_no`, `status`, `email_status` (`"sent"` | `"failed"` | `"pending"`), `queue: { position, est_wait_min }`, `delay_min`, `expected_time`, doctor/hospital details.
   - Error (409 Conflict): Slot taken
 - **`GET /api/appointments/me`**
   - Query Params: `scope` (`today` | `upcoming` | `past`)
+  - Response (200): `List[AppointmentObject]` with `booking_ref` and `email_status`.
+- **`GET /api/appointments/verify?code=<signed_code>`** (Public, rate-limited)
+  - Validates HMAC-SHA256 signature and expiration (end of appointment day).
+  - Response (200):
+    ```json
+    {
+      "valid": true,
+      "booking_id": "appt-...",
+      "booking_ref": "CS-20261128-0007",
+      "token_no": 4,
+      "patient_name": "Kamal Perera",
+      "doctor": "Dr. Anura Bandara",
+      "hospital": "Medora Central Hospital",
+      "date": "2026-11-29",
+      "start": "09:00",
+      "status": "confirmed"
+    }
+    ```
+  - Response (400/404): `{ "valid": false, "detail": "Invalid or expired verification code" }`
+- **`GET /api/appointments/{id}/qr`** (Patient owner or hospital staff)
+  - Response (200): `image/png` raw bytes (scannable high-contrast QR pass encoding signed verification URL).
+- **`PATCH /api/appointments/{id}/check-in`** (Doctor or Hospital Admin of the hospital)
+  - Body: `{ code?: str }`
+  - Response (200):
+    ```json
+    {
+      "status": "checked_in",
+      "appointment_id": "appt-...",
+      "booking_ref": "CS-20261128-0007",
+      "checked_in_at": "2026-11-28T14:00:00Z"
+    }
+    ```
+  - Side effects: Updates appointment status to `checked_in`, records audit log, broadcasts real-time WebSocket queue update.
+- **`POST /api/appointments/{id}/resend-email`** (Patient owner, rate-limited: 1 per 60s)
+  - Response (200): `{ "sent": true, "message": "Booking confirmation email resent" }`
 - **`PATCH /api/appointments/{id}/cancel`**
   - Response (200): `{ success: true, message: "..." }`
+  - Side effects: Automatically triggers booking cancellation email to patient.
 - **`PATCH /api/appointments/{id}/reschedule`**
   - Body: `{ new_slot_id: str }`
+  - Side effects: Automatically triggers booking reschedule notification email to patient.
 - **`GET /api/appointments/{id}/queue`**
   - Response (200): `{ token_no: int, position: int, est_wait_min: int, status: str, delay_min: int, expected_time: str }`
 - **`GET /api/notifications/me`** -> `List[NotificationItem]`
@@ -83,7 +131,7 @@ Currency: `LKR` | Date Format: `YYYY-MM-DD` | Time Format: `HH:mm` (24h)
   ```json
   {
     "conversation_id": "conv-12345",
-    "reply": "I found 2 top Cardiologists available tomorrow morning. Would you like Dr. Anura Bandara at Asiri Central Hospital?",
+    "reply": "I found 2 top Cardiologists available tomorrow morning. Would you like Dr. Anura Bandara at Medora Central Hospital?",
     "cards": [
       {
         "type": "doctor",

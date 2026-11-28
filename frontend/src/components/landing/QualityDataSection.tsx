@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Award, ShieldCheck, CheckCircle2, TrendingUp, Users } from 'lucide-react';
 
 const METRICS = [
@@ -34,14 +34,14 @@ export const QualityDataSection: React.FC = () => {
     <section className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-bold text-primary tracking-widest uppercase bg-primary-tint px-3 py-1 rounded-full border border-border-orange">
+          <span className="text-xs font-bold text-primary tracking-widest uppercase bg-primary-tint px-3 py-1 rounded-full border border-teal-200">
             Evidence-Based Care
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-ink">
             Clinical Quality & Safety Data
           </h2>
           <p className="text-sm text-muted">
-            Asiri Health is committed to transparent, international benchmark clinical metrics.
+            Asiri Hospital is committed to transparent, international benchmark clinical metrics.
           </p>
         </div>
 
@@ -54,14 +54,14 @@ export const QualityDataSection: React.FC = () => {
                 key={i}
                 className={`p-6 rounded-3xl border transition-all duration-300 ${
                   m.highlight
-                    ? 'bg-gradient-to-b from-primary-tint to-white border-primary/50 shadow-orange-soft ring-2 ring-primary/20'
+                    ? 'bg-gradient-to-b from-primary-tint to-white border-primary/50 shadow-teal-soft ring-2 ring-primary/20'
                     : 'bg-white border-slate-200/80 shadow-sm hover:shadow-md'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div
                     className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                      m.highlight ? 'bg-primary text-white shadow-md shadow-orange-500/30' : 'bg-primary-tint text-primary'
+                      m.highlight ? 'bg-primary text-white shadow-md shadow-teal-500/30' : 'bg-primary-tint text-primary'
                     }`}
                   >
                     <Icon className="w-6 h-6" />
@@ -108,3 +108,5 @@ export const QualityDataSection: React.FC = () => {
     </section>
   );
 };
+
+

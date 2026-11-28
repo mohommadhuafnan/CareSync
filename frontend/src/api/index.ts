@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+﻿import { apiClient } from './client';
 import {
   MOCK_USERS,
   MOCK_HOSPITALS,
@@ -186,11 +186,32 @@ export const appointmentsApi = {
     const res = await apiClient.get(`/appointments/${appointmentId}/queue`);
     return res.data;
   },
+  getAppointmentQrUrl: (id: string): string => {
+    const baseURL = apiClient.defaults.baseURL || 'http://localhost:8000/api';
+    return `${baseURL}/appointments/${id}/qr`;
+  },
+  verifyAppointmentCode: async (code: string) => {
+    const res = await apiClient.get('/appointments/verify', { params: { code } });
+    return res.data;
+  },
+  checkInAppointment: async (id: string, code?: string) => {
+    const res = await apiClient.patch(`/appointments/${id}/check-in`, { code });
+    return res.data;
+  },
+  resendConfirmationEmail: async (id: string) => {
+    const res = await apiClient.post(`/appointments/${id}/resend-email`);
+    return res.data;
+  },
 };
 
 // AI ASSISTANT API
 export const aiApi = {
-  chat: async (message: string, conversationId?: string, language: 'en' | 'si' | 'ta' = 'en'): Promise<AIChatResponse> => {
+  chat: async (
+    message: string,
+    conversationId?: string,
+    language: 'en' | 'si' | 'ta' = 'en',
+    model: string = 'gemini-3.8-flash'
+  ): Promise<AIChatResponse> => {
     if (USE_MOCK) {
       await new Promise((r) => setTimeout(r, 600));
       return getMockAIResponse(message, language);
@@ -199,6 +220,7 @@ export const aiApi = {
       message,
       conversation_id: conversationId,
       language,
+      model,
     });
     return res.data;
   },
@@ -275,3 +297,5 @@ export const superApi = {
     return res.data;
   },
 };
+
+
