@@ -153,7 +153,8 @@ async def verify_firebase_id_token(id_token: str) -> Dict[str, Any]:
                     pub_key,
                     algorithms=["RS256"],
                     audience=project_id,
-                    issuer=f"https://securetoken.google.com/{project_id}"
+                    issuer=f"https://securetoken.google.com/{project_id}",
+                    leeway=60
                 )
                 logger.info(f"Verified Firebase ID token successfully via Google public key for user {decoded.get('email')}")
                 return decoded
@@ -176,7 +177,8 @@ async def verify_firebase_id_token(id_token: str) -> Dict[str, Any]:
                         public_keys[kid],
                         algorithms=["RS256"],
                         audience=token_aud,
-                        issuer=f"https://securetoken.google.com/{token_aud}"
+                        issuer=f"https://securetoken.google.com/{token_aud}",
+                        leeway=60
                     )
                     return decoded
         except Exception:
