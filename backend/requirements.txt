@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pydantic
+pyjwt
+passlib
+python-multipart
+python-dotenv
+websockets
