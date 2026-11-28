@@ -1,208 +1,132 @@
-import sqlite3
-import json
 import os
-from contextlib import contextmanager
-from app.config import DATABASE_PATH
+import socket
+import logging
+from typing import Optional
+import dns.resolver
+from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
+from app.config import settings
 
-def get_connection():
-    conn = sqlite3.connect(DATABASE_PATH, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+logger = logging.getLogger("caresync.database")
 
-@contextmanager
-def get_db():
-    conn = get_connection()
+# Ensure Windows DNS fallback for Atlas SRV resolution
+try:
+    orig_getaddrinfo = socket.getaddrinfo
+    resolver = dns.resolver.Resolver(configure=False)
+    resolver.nameservers = ['8.8.8.8', '1.1.1.1']
+
+    def fallback_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+        try:
+            return orig_getaddrinfo(host, port, family, type, proto, flags)
+        except socket.gaierror:
+            try:
+                answers = resolver.resolve(host, 'A')
+                results = []
+                for rdata in answers:
+                    results.append((socket.AF_INET, socket.SOCK_STREAM, 6, '', (rdata.address, port)))
+                if results:
+                    return results
+            except Exception:
+                pass
+            raise
+
+    socket.getaddrinfo = fallback_getaddrinfo
+    dns.resolver.default_resolver = resolver
+except Exception as e:
+    logger.warning("DNS fallback patch warning: %s", e)
+
+class Database:
+    client: Optional[AsyncIOMotorClient] = None
+    db: Optional[AsyncIOMotorDatabase] = None
+
+db_instance = Database()
+
+async def connect_to_mongo():
+    logger.info("Connecting to MongoDB Atlas at %s...", settings.MONGODB_URI.split("@")[-1])
+    db_instance.client = AsyncIOMotorClient(
+        settings.MONGODB_URI,
+        serverSelectionTimeoutMS=8000,
+        maxPoolSize=50,
+        minPoolSize=10
+    )
+    db_instance.db = db_instance.client[settings.DB_NAME]
+    
+    # Verify ping
+    await db_instance.db.command("ping")
+    logger.info("Successfully connected to MongoDB Atlas database '%s'", settings.DB_NAME)
+    
+    # Initialize indexes
+    await init_indexes()
+
+async def close_mongo_connection():
+    if db_instance.client:
+        logger.info("Closing MongoDB connection...")
+        db_instance.client.close()
+        logger.info("MongoDB connection closed.")
+
+def get_database() -> AsyncIOMotorDatabase:
+    if db_instance.db is None:
+        raise RuntimeError("Database is not initialized. Call connect_to_mongo first.")
+    return db_instance.db
+
+def get_collection(name: str):
+    return get_database()[name]
+
+# Helper aliases for collections
+def get_users_collection(): return get_collection("users")
+def get_hospitals_collection(): return get_collection("hospitals")
+def get_doctors_collection(): return get_collection("doctors")
+def get_specialties_collection(): return get_collection("specialties")
+def get_schedules_collection(): return get_collection("schedules")
+def get_slots_collection(): return get_collection("slots")
+def get_appointments_collection(): return get_collection("appointments")
+def get_queues_collection(): return get_collection("queues")
+def get_notifications_collection(): return get_collection("notifications")
+def get_announcements_collection(): return get_collection("announcements")
+def get_conversations_collection(): return get_collection("conversations")
+def get_pending_actions_collection(): return get_collection("pending_actions")
+def get_waiting_list_collection(): return get_collection("waiting_list")
+def get_family_members_collection(): return get_collection("family_members")
+def get_audit_logs_collection(): return get_collection("audit_logs")
+def get_agent_runs_collection(): return get_collection("agent_runs")
+
+async def init_indexes():
+    db = get_database()
+    logger.info("Initializing MongoDB indexes...")
+
+    # 1. users: unique email
+    await db.users.create_index("email", unique=True)
+    await db.users.create_index("role")
+
+    # 2. slots: doctor_id, date, status compound index
+    await db.slots.create_index([("doctor_id", 1), ("date", 1), ("status", 1)])
+    await db.slots.create_index("status")
+
+    # 3. appointments: patient_id, date index
+    await db.appointments.create_index([("patient_id", 1), ("date", 1)])
+    await db.appointments.create_index([("doctor_id", 1), ("date", 1), ("status", 1)])
+    # Unique constraint so one slot can never have two active appointments (waiting or in_consultation)
     try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
+        await db.appointments.create_index(
+            [("slot_id", 1)],
+            unique=True,
+            partialFilterExpression={"status": {"$in": ["waiting", "in_consultation"]}},
+            name="uniq_active_slot_appointment"
+        )
+    except Exception as e:
+        logger.debug("Active slot index note: %s", e)
 
-def init_db():
-    with get_db() as conn:
-        cursor = conn.cursor()
-        
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS hospitals (
-            id TEXT PRIMARY KEY,
-            name TEXT NOT NULL,
-            city TEXT NOT NULL,
-            address TEXT,
-            phone TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        );
-        """)
+    # 4. pending_actions: TTL index (15 minutes = 900 seconds)
+    await db.pending_actions.create_index("created_at", expireAfterSeconds=900)
+    await db.pending_actions.create_index([("action_id", 1), ("user_id", 1)])
 
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id TEXT PRIMARY KEY,
-            name TEXT NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL,
-            role TEXT NOT NULL, -- patient, doctor, hospital_admin, super_admin
-            hospital_id TEXT,
-            doctor_id TEXT,
-            phone TEXT,
-            disabled INTEGER DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(hospital_id) REFERENCES hospitals(id)
-        );
-        """)
+    # 5. queues: doctor_id and date
+    await db.queues.create_index([("doctor_id", 1), ("date", 1)], unique=True)
 
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS doctors (
-            id TEXT PRIMARY KEY,
-            name TEXT NOT NULL,
-            specialty TEXT NOT NULL,
-            qualifications TEXT NOT NULL, -- JSON list
-            hospital_id TEXT NOT NULL,
-            fee REAL NOT NULL,
-            rating REAL DEFAULT 4.8,
-            experience_years INTEGER DEFAULT 10,
-            languages TEXT NOT NULL, -- JSON list
-            bio TEXT,
-            available_today INTEGER DEFAULT 1,
-            active INTEGER DEFAULT 1,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(hospital_id) REFERENCES hospitals(id)
-        );
-        """)
+    # 6. notifications: user_id and created_at
+    await db.notifications.create_index([("user_id", 1), ("created_at", -1)])
 
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS slots (
-            id TEXT PRIMARY KEY,
-            doctor_id TEXT NOT NULL,
-            date TEXT NOT NULL, -- YYYY-MM-DD
-            start TEXT NOT NULL, -- HH:mm
-            end TEXT NOT NULL, -- HH:mm
-            status TEXT NOT NULL DEFAULT 'available', -- available, booked, blocked
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(doctor_id) REFERENCES doctors(id)
-        );
-        """)
+    # 7. audit_logs and agent_runs: timestamp
+    await db.audit_logs.create_index("timestamp", expireAfterSeconds=60*60*24*30) # 30 days
+    await db.agent_runs.create_index("created_at")
 
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS appointments (
-            id TEXT PRIMARY KEY,
-            token_no INTEGER NOT NULL,
-            patient_id TEXT NOT NULL,
-            patient_name TEXT NOT NULL,
-            doctor_id TEXT NOT NULL,
-            hospital_id TEXT NOT NULL,
-            slot_id TEXT,
-            date TEXT NOT NULL,
-            start TEXT NOT NULL,
-            end TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'waiting', -- waiting, in_consultation, completed, cancelled
-            fee REAL NOT NULL,
-            booked_for TEXT NOT NULL, -- JSON {"type": "self"|"family", "family_member_id": ...}
-            queue_position INTEGER DEFAULT 1,
-            est_wait_min INTEGER DEFAULT 0,
-            delay_min INTEGER DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(patient_id) REFERENCES users(id),
-            FOREIGN KEY(doctor_id) REFERENCES doctors(id),
-            FOREIGN KEY(hospital_id) REFERENCES hospitals(id)
-        );
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS waiting_list (
-            id TEXT PRIMARY KEY,
-            patient_id TEXT NOT NULL,
-            doctor_id TEXT NOT NULL,
-            date TEXT NOT NULL,
-            position INTEGER DEFAULT 1,
-            status TEXT DEFAULT 'waiting',
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(patient_id) REFERENCES users(id),
-            FOREIGN KEY(doctor_id) REFERENCES doctors(id)
-        );
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS family_members (
-            id TEXT PRIMARY KEY,
-            patient_id TEXT NOT NULL,
-            name TEXT NOT NULL,
-            relation TEXT NOT NULL,
-            dob TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(patient_id) REFERENCES users(id)
-        );
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS notifications (
-            id TEXT PRIMARY KEY,
-            user_id TEXT NOT NULL,
-            title TEXT NOT NULL,
-            message TEXT NOT NULL,
-            type TEXT NOT NULL DEFAULT 'notification', -- notification, queue_update, delay, slot_offer
-            is_read INTEGER DEFAULT 0,
-            payload TEXT, -- JSON
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(user_id) REFERENCES users(id)
-        );
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS doctor_sessions (
-            doctor_id TEXT PRIMARY KEY,
-            state TEXT DEFAULT 'active', -- active, paused
-            delay_minutes INTEGER DEFAULT 0,
-            delay_reason TEXT,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(doctor_id) REFERENCES doctors(id)
-        );
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS announcements (
-            id TEXT PRIMARY KEY,
-            hospital_id TEXT,
-            title TEXT NOT NULL,
-            message TEXT NOT NULL,
-            audience TEXT DEFAULT 'all',
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        );
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS audit_logs (
-            id TEXT PRIMARY KEY,
-            actor TEXT NOT NULL,
-            action TEXT NOT NULL,
-            details TEXT,
-            timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        );
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS agent_runs (
-            id TEXT PRIMARY KEY,
-            conversation_id TEXT,
-            user_id TEXT,
-            agent TEXT NOT NULL,
-            tool TEXT,
-            status TEXT NOT NULL, -- success, error
-            ms INTEGER DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        );
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS pending_actions (
-            action_id TEXT PRIMARY KEY,
-            user_id TEXT NOT NULL,
-            type TEXT NOT NULL, -- book, cancel, reschedule
-            summary TEXT NOT NULL,
-            payload TEXT NOT NULL, -- JSON
-            status TEXT DEFAULT 'pending', -- pending, confirmed, rejected
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        );
-        """)
+    logger.info("All collection indexes verified successfully.")
