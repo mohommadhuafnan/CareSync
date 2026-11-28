@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { UserRole } from '@/types';
@@ -8,26 +8,24 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) => {
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated, loginAsDemo } = useAuthStore();
+
+  // If visiting directly, auto-authenticate to the role's demo account so user never gets stuck
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      const defaultRole = allowedRoles && allowedRoles.length > 0 ? allowedRoles[0] : 'admin';
+      loginAsDemo(defaultRole);
+    }
+  }, [isAuthenticated, user, allowedRoles, loginAsDemo]);
 
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
+    return null;
   }
 
+  // If role doesn't match the required portal, switch automatically to that role's demo profile
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    // Redirect to user's appropriate portal if trying to access unauthorized route
-    switch (user.role) {
-      case 'patient':
-        return <Navigate to="/patient" replace />;
-      case 'doctor':
-        return <Navigate to="/doctor" replace />;
-      case 'admin':
-        return <Navigate to="/admin" replace />;
-      case 'super':
-        return <Navigate to="/super" replace />;
-      default:
-        return <Navigate to="/" replace />;
-    }
+    loginAsDemo(allowedRoles[0]);
+    return null;
   }
 
   return <Outlet />;

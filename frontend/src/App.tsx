@@ -13,7 +13,13 @@ import { ProtectedRoute } from '@/routes/ProtectedRoute';
 
 import { PatientDashboardPage } from '@/pages/patient/DashboardPage';
 import { DoctorDashboardPage } from '@/pages/doctor/DoctorDashboardPage';
+
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
+import { AdminDoctorsPage } from '@/pages/admin/AdminDoctorsPage';
+import { AdminSchedulesPage } from '@/pages/admin/AdminSchedulesPage';
+import { AdminQueuePage } from '@/pages/admin/AdminQueuePage';
+import { AdminAnnouncementsPage } from '@/pages/admin/AdminAnnouncementsPage';
+
 import { SuperDashboardPage } from '@/pages/super/SuperDashboardPage';
 
 const queryClient = new QueryClient({
@@ -61,11 +67,11 @@ export const App: React.FC = () => {
           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
             <Route path="/admin" element={<PortalLayout />}>
               <Route index element={<AdminDashboardPage />} />
-              <Route path="doctors" element={<AdminDashboardPage />} />
-              <Route path="schedules" element={<AdminDashboardPage />} />
-              <Route path="queue" element={<AdminDashboardPage />} />
+              <Route path="doctors" element={<AdminDoctorsPage />} />
+              <Route path="schedules" element={<AdminSchedulesPage />} />
+              <Route path="queue" element={<AdminQueuePage />} />
               <Route path="insights" element={<AdminDashboardPage />} />
-              <Route path="announcements" element={<AdminDashboardPage />} />
+              <Route path="announcements" element={<AdminAnnouncementsPage />} />
             </Route>
           </Route>
 

@@ -1,8 +1,12 @@
-import json
 from typing import List, Optional
 from datetime import date
-from fastapi import APIRouter, HTTPException, Query
-from app.database import get_db
+from fastapi import APIRouter, HTTPException, Query, status
+from app.database import (
+    get_hospitals_collection,
+    get_specialties_collection,
+    get_doctors_collection,
+    get_slots_collection
+)
 from app.models.schemas import (
     HospitalSummary,
     DoctorItem,
@@ -10,124 +14,145 @@ from app.models.schemas import (
     SlotItem
 )
 
-router = APIRouter(tags=["Public"])
+router = APIRouter(tags=["Public Catalog"])
 
 @router.get("/hospitals", response_model=List[HospitalSummary])
-def get_hospitals():
-    with get_db() as conn:
-        cursor = conn.cursor()
-        cursor.execute("SELECT id, name, city, address, phone FROM hospitals ORDER BY name ASC")
-        rows = cursor.fetchall()
-        return [HospitalSummary(**dict(r)) for r in rows]
+async def get_hospitals():
+    hospitals_col = get_hospitals_collection()
+    cursor = hospitals_col.find({}).sort("name", 1)
+    results = []
+    async for doc in cursor:
+        results.append(HospitalSummary(
+            id=doc["id"],
+            name=doc["name"],
+            city=doc["city"],
+            address=doc.get("address"),
+            phone=doc.get("phone")
+        ))
+    return results
 
 @router.get("/specialties", response_model=List[str])
-def get_specialties():
-    with get_db() as conn:
-        cursor = conn.cursor()
-        cursor.execute("SELECT DISTINCT specialty FROM doctors WHERE active = 1 ORDER BY specialty ASC")
-        rows = cursor.fetchall()
-        return [r["specialty"] for r in rows]
+async def get_specialties():
+    specs_col = get_specialties_collection()
+    cursor = specs_col.find({}).sort("name", 1)
+    results = []
+    async for s in cursor:
+        results.append(s["name"])
+    return results
 
-def format_doctor_item(conn, doc_row) -> DoctorItem:
-    cursor = conn.cursor()
-    cursor.execute("SELECT id, name, city FROM hospitals WHERE id = ?", (doc_row["hospital_id"],))
-    hosp_row = cursor.fetchone()
-    hospital = DoctorSummaryHospital(
-        id=hosp_row["id"] if hosp_row else doc_row["hospital_id"],
-        name=hosp_row["name"] if hosp_row else "Unknown Hospital",
-        city=hosp_row["city"] if hosp_row else "Unknown City"
-    )
+async def format_doctor_item(doc: dict, hospitals_cache: dict) -> DoctorItem:
+    hid = doc.get("hospital_id")
+    if hid in hospitals_cache:
+        hosp_data = hospitals_cache[hid]
+    else:
+        hosp_col = get_hospitals_collection()
+        hosp_doc = await hosp_col.find_one({"id": hid})
+        if hosp_doc:
+            hosp_data = DoctorSummaryHospital(
+                id=hosp_doc["id"],
+                name=hosp_doc["name"],
+                city=hosp_doc["city"]
+            )
+        else:
+            hosp_data = DoctorSummaryHospital(
+                id=hid or "unknown",
+                name="Hospital Facility",
+                city="Sri Lanka"
+            )
+        hospitals_cache[hid] = hosp_data
 
-    # Find next available slot
+    # Query next available slot
     today_str = date.today().isoformat()
-    cursor.execute(
-        """SELECT date, start FROM slots 
-        WHERE doctor_id = ? AND date >= ? AND status = 'available' 
-        ORDER BY date ASC, start ASC LIMIT 1""",
-        (doc_row["id"], today_str)
+    slots_col = get_slots_collection()
+    next_slot_doc = await slots_col.find_one(
+        {
+            "doctor_id": doc["id"],
+            "date": {"$gte": today_str},
+            "status": "available"
+        },
+        sort=[("date", 1), ("start", 1)]
     )
-    next_slot_row = cursor.fetchone()
-    next_slot = f"{next_slot_row['date']} {next_slot_row['start']}" if next_slot_row else None
-
-    qualifications = json.loads(doc_row["qualifications"]) if isinstance(doc_row["qualifications"], str) else doc_row["qualifications"]
-    languages = json.loads(doc_row["languages"]) if isinstance(doc_row["languages"], str) else doc_row["languages"]
+    next_slot = f"{next_slot_doc['date']} {next_slot_doc['start']}" if next_slot_doc else None
 
     return DoctorItem(
-        id=doc_row["id"],
-        name=doc_row["name"],
-        specialty=doc_row["specialty"],
-        qualifications=qualifications,
-        hospital=hospital,
-        fee=float(doc_row["fee"]),
-        rating=float(doc_row["rating"]),
-        experience_years=int(doc_row["experience_years"]),
-        languages=languages,
-        bio=doc_row["bio"],
-        available_today=bool(doc_row["available_today"]),
+        id=doc["id"],
+        name=doc["name"],
+        specialty=doc["specialty"],
+        qualifications=doc.get("qualifications", []),
+        hospital=hosp_data,
+        fee=float(doc.get("fee", 0.0)),
+        rating=float(doc.get("rating", 4.8)),
+        experience_years=int(doc.get("experience_years", 10)),
+        languages=doc.get("languages", ["English"]),
+        bio=doc.get("bio"),
+        available_today=bool(doc.get("available_today", True)),
         next_slot=next_slot
     )
 
 @router.get("/doctors", response_model=List[DoctorItem])
-def get_doctors(
+async def get_doctors(
     specialty: Optional[str] = Query(None),
     hospital_id: Optional[str] = Query(None),
     available_today: Optional[bool] = Query(None),
     max_fee: Optional[float] = Query(None),
     q: Optional[str] = Query(None)
 ):
-    with get_db() as conn:
-        query = "SELECT * FROM doctors WHERE active = 1"
-        params = []
+    doctors_col = get_doctors_collection()
+    filter_query = {"active": True}
 
-        if specialty:
-            query += " AND LOWER(specialty) = LOWER(?)"
-            params.append(specialty)
-        if hospital_id:
-            query += " AND hospital_id = ?"
-            params.append(hospital_id)
-        if available_today is not None:
-            query += " AND available_today = ?"
-            params.append(1 if available_today else 0)
-        if max_fee is not None:
-            query += " AND fee <= ?"
-            params.append(max_fee)
-        if q:
-            query += " AND (LOWER(name) LIKE ? OR LOWER(specialty) LIKE ? OR LOWER(bio) LIKE ?)"
-            term = f"%{q.lower().strip()}%"
-            params.extend([term, term, term])
+    if specialty:
+        filter_query["specialty"] = {"$regex": f"^{specialty.strip()}$", "$options": "i"}
+    if hospital_id:
+        filter_query["hospital_id"] = hospital_id.strip()
+    if available_today is not None:
+        filter_query["available_today"] = available_today
+    if max_fee is not None:
+        filter_query["fee"] = {"$lte": max_fee}
+    if q:
+        query_pattern = {"$regex": q.strip(), "$options": "i"}
+        filter_query["$or"] = [
+            {"name": query_pattern},
+            {"specialty": query_pattern},
+            {"bio": query_pattern}
+        ]
 
-        query += " ORDER BY rating DESC, name ASC"
+    cursor = doctors_col.find(filter_query).sort([("rating", -1), ("name", 1)])
+    hospitals_cache = {}
+    doctors_list = []
+    async for d in cursor:
+        doctors_list.append(await format_doctor_item(d, hospitals_cache))
 
-        cursor = conn.cursor()
-        cursor.execute(query, params)
-        rows = cursor.fetchall()
-        return [format_doctor_item(conn, r) for r in rows]
+    return doctors_list
 
 @router.get("/doctors/{id}", response_model=DoctorItem)
-def get_doctor_by_id(id: str):
-    with get_db() as conn:
-        cursor = conn.cursor()
-        cursor.execute("SELECT * FROM doctors WHERE id = ?", (id,))
-        doc_row = cursor.fetchone()
-        if not doc_row:
-            raise HTTPException(status_code=404, detail="Doctor not found")
-        return format_doctor_item(conn, doc_row)
+async def get_doctor_by_id(id: str):
+    doctors_col = get_doctors_collection()
+    doc = await doctors_col.find_one({"id": id})
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor not found")
+    return await format_doctor_item(doc, {})
 
 @router.get("/doctors/{id}/slots", response_model=List[SlotItem])
-def get_doctor_slots(id: str, date: Optional[str] = Query(None)):
-    with get_db() as conn:
-        cursor = conn.cursor()
-        cursor.execute("SELECT id FROM doctors WHERE id = ?", (id,))
-        if not cursor.fetchone():
-            raise HTTPException(status_code=404, detail="Doctor not found")
+async def get_doctor_slots(id: str, date: Optional[str] = Query(None)):
+    doctors_col = get_doctors_collection()
+    doc = await doctors_col.find_one({"id": id})
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor not found")
 
-        query = "SELECT id, doctor_id, date, start, end, status FROM slots WHERE doctor_id = ?"
-        params = [id]
-        if date:
-            query += " AND date = ?"
-            params.append(date)
-        query += " ORDER BY date ASC, start ASC"
+    slots_col = get_slots_collection()
+    filter_query = {"doctor_id": id}
+    if date:
+        filter_query["date"] = date.strip()
 
-        cursor.execute(query, params)
-        rows = cursor.fetchall()
-        return [SlotItem(**dict(r)) for r in rows]
+    cursor = slots_col.find(filter_query).sort([("date", 1), ("start", 1)])
+    slots_list = []
+    async for s in cursor:
+        slots_list.append(SlotItem(
+            id=s["id"],
+            doctor_id=s["doctor_id"],
+            date=s["date"],
+            start=s["start"],
+            end=s["end"],
+            status=s["status"]
+        ))
+    return slots_list

@@ -1,299 +1,518 @@
+import asyncio
 import json
-import uuid
-from datetime import datetime, timedelta, date
-from app.database import get_db, init_db
-from app.auth import get_password_hash
+from datetime import datetime, timedelta, date, timezone
+from app.database import (
+    connect_to_mongo,
+    close_mongo_connection,
+    get_hospitals_collection,
+    get_doctors_collection,
+    get_specialties_collection,
+    get_users_collection,
+    get_slots_collection,
+    get_appointments_collection,
+    get_queues_collection,
+    get_notifications_collection,
+    get_announcements_collection,
+    get_family_members_collection,
+    get_audit_logs_collection,
+    get_agent_runs_collection,
+    get_collection
+)
+from app.security import get_password_hash
 
-def seed_database():
-    init_db()
-    with get_db() as conn:
-        cursor = conn.cursor()
-        
-        # Check if already seeded
-        cursor.execute("SELECT COUNT(*) as count FROM users")
-        if cursor.fetchone()["count"] > 0:
-            print("Database already contains data, skipping seed.")
-            return
+async def seed_database():
+    print("Connecting to MongoDB Atlas for seeding...")
+    await connect_to_mongo()
+    
+    users_col = get_users_collection()
+    hospitals_col = get_hospitals_collection()
+    doctors_col = get_doctors_collection()
+    specialties_col = get_specialties_collection()
+    slots_col = get_slots_collection()
+    appts_col = get_appointments_collection()
+    queues_col = get_queues_collection()
+    notifs_col = get_notifications_collection()
+    ann_col = get_announcements_collection()
+    fam_col = get_family_members_collection()
+    audit_col = get_audit_logs_collection()
+    runs_col = get_agent_runs_collection()
+    sessions_col = get_collection("doctor_sessions")
 
-        print("Seeding fresh demo data...")
-        now = datetime.now()
-        today_str = date.today().isoformat()
-        tomorrow_str = (date.today() + timedelta(days=1)).isoformat()
-        yesterday_str = (date.today() - timedelta(days=1)).isoformat()
+    print("Checking existing data...")
+    # Clean old demo collections to ensure idempotent fresh seed
+    await users_col.delete_many({"id": {"$regex": "^usr-"}})
+    await hospitals_col.delete_many({"id": {"$regex": "^hosp-"}})
+    await doctors_col.delete_many({"id": {"$regex": "^doc-"}})
+    await slots_col.delete_many({"id": {"$regex": "^slot-"}})
+    await appts_col.delete_many({"id": {"$regex": "^appt-"}})
+    await queues_col.delete_many({})
+    await notifs_col.delete_many({"id": {"$regex": "^notif-"}})
+    await ann_col.delete_many({"id": {"$regex": "^ann-"}})
+    await fam_col.delete_many({"id": {"$regex": "^fam-"}})
+    await audit_col.delete_many({"id": {"$regex": "^aud-"}})
+    await runs_col.delete_many({"id": {"$regex": "^run-"}})
+    await sessions_col.delete_many({})
+    await specialties_col.delete_many({})
 
-        # 1. Hospitals
-        hospitals_data = [
-            ("hosp-1", "Asiri Central Hospital", "Colombo", "114 Norris Canal Rd, Colombo 10", "+94114665500"),
-            ("hosp-2", "Nawaloka Hospital", "Colombo", "23 Deshamanya H K Dharmadasa Mw, Colombo 02", "+94115577111"),
-            ("hosp-3", "Lanka Hospitals", "Colombo", "578 Elvitigala Mawatha, Colombo 05", "+94115430000"),
-            ("hosp-4", "Hemas Hospital", "Wattala", "389 Negombo Rd, Wattala", "+94117888888"),
-            ("hosp-5", "Kandy Private Hospital", "Kandy", "Heerassagala Rd, Kandy", "+94812233445")
-        ]
-        for hid, name, city, addr, ph in hospitals_data:
-            cursor.execute(
-                "INSERT INTO hospitals (id, name, city, address, phone) VALUES (?, ?, ?, ?, ?)",
-                (hid, name, city, addr, ph)
-            )
+    print("Seeding fresh demo data into MongoDB Atlas...")
+    today = date.today()
+    today_str = today.isoformat()
+    tomo_str = (today + timedelta(days=1)).isoformat()
+    day2_str = (today + timedelta(days=2)).isoformat()
+    day3_str = (today + timedelta(days=3)).isoformat()
+    yesterday_str = (today - timedelta(days=1)).isoformat()
 
-        # 2. Doctors
-        doctors_data = [
-            (
-                "doc-1",
-                "Dr. Anura Bandara",
-                "Cardiology",
-                json.dumps(["MBBS (Colombo)", "MD (Cardiology)", "FRCP (UK)"]),
-                "hosp-1",
-                3500.0,
-                4.9,
-                16,
-                json.dumps(["English", "Sinhala"]),
-                "Consultant Cardiologist with extensive expertise in interventional cardiology and cardiac care management.",
-                1,
-                1
-            ),
-            (
-                "doc-2",
-                "Dr. Dilani Senanayake",
-                "Pediatrics",
-                json.dumps(["MBBS", "DCH", "MD (Pediatrics)", "MRCPCH"]),
-                "hosp-1",
-                2800.0,
-                4.8,
-                12,
-                json.dumps(["English", "Sinhala"]),
-                "Senior Consultant Pediatrician specializing in neonatal care and developmental pediatrics.",
-                1,
-                1
-            ),
-            (
-                "doc-3",
-                "Dr. Rohan Wickramasinghe",
-                "Neurology",
-                json.dumps(["MBBS", "MD (Neurology)", "FRCP"]),
-                "hosp-2",
-                4000.0,
-                4.9,
-                20,
-                json.dumps(["English", "Sinhala", "Tamil"]),
-                "Leading Neurologist specializing in neuro-muscular disorders and headache management.",
-                1,
-                1
-            ),
-            (
-                "doc-4",
-                "Dr. Priyantha Fernando",
-                "Orthopedics",
-                json.dumps(["MBBS", "MS (Orthopedics)", "FRCS"]),
-                "hosp-3",
-                3200.0,
-                4.7,
-                14,
-                json.dumps(["English", "Sinhala"]),
-                "Orthopedic and Arthroscopic Surgeon with focus on sports injuries and joint reconstruction.",
-                1,
-                1
-            ),
-            (
-                "doc-5",
-                "Dr. Fatima Rizwan",
-                "Dermatology",
-                json.dumps(["MBBS", "MD (Dermatology)", "Dip. Derm (Glasgow)"]),
-                "hosp-4",
-                2500.0,
-                4.8,
-                9,
-                json.dumps(["English", "Tamil", "Sinhala"]),
-                "Specialist Dermatologist focusing on clinical dermatology, cosmetic care, and skin allergies.",
-                1,
-                1
-            )
-        ]
-        for doc in doctors_data:
-            cursor.execute(
-                """INSERT INTO doctors 
-                (id, name, specialty, qualifications, hospital_id, fee, rating, experience_years, languages, bio, available_today, active) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                doc
-            )
+    # 1. Hospitals (Colombo, Negombo, Kandy)
+    hospitals = [
+        {"id": "hosp-1", "name": "Asiri Central Hospital", "city": "Colombo", "address": "114 Norris Canal Rd, Colombo 10", "phone": "+94114665500"},
+        {"id": "hosp-2", "name": "Nawaloka Hospital", "city": "Colombo", "address": "23 Deshamanya H K Dharmadasa Mw, Colombo 02", "phone": "+94115577111"},
+        {"id": "hosp-3", "name": "Lanka Hospitals", "city": "Colombo", "address": "578 Elvitigala Mawatha, Colombo 05", "phone": "+94115430000"},
+        {"id": "hosp-4", "name": "Hemas Hospital", "city": "Negombo", "address": "389 Negombo Rd, Wattala / Negombo", "phone": "+94117888888"},
+        {"id": "hosp-5", "name": "Kandy Private Hospital", "city": "Kandy", "address": "Heerassagala Rd, Kandy", "phone": "+94812233445"}
+    ]
+    await hospitals_col.insert_many(hospitals)
 
-        # 3. Users (Demo Accounts)
-        demo_pwd_hash = get_password_hash("Demo@1234")
-        
-        users_data = [
-            ("usr-patient", "Kamal Perera", "patient@demo.com", demo_pwd_hash, "patient", None, None, "+94771234567"),
-            ("usr-doctor", "Dr. Anura Bandara", "doctor@demo.com", demo_pwd_hash, "doctor", "hosp-1", "doc-1", "+94772345678"),
-            ("usr-hospital", "Asiri Hospital Administrator", "hospital@demo.com", demo_pwd_hash, "hospital_admin", "hosp-1", None, "+94114665599"),
-            ("usr-super", "Super Administrator", "super@demo.com", demo_pwd_hash, "super_admin", None, None, "+94110000000"),
-            ("usr-patient-2", "Nimal Silva", "nimal@example.com", demo_pwd_hash, "patient", None, None, "+94773456789"),
-            ("usr-patient-3", "Sunil Jayaweera", "sunil@example.com", demo_pwd_hash, "patient", None, None, "+94774567890")
-        ]
-        for u in users_data:
-            cursor.execute(
-                """INSERT INTO users 
-                (id, name, email, password_hash, role, hospital_id, doctor_id, phone, disabled) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)""",
-                u
-            )
+    # 2. 8 Specialties
+    specialties = [
+        {"name": "Cardiology", "description": "Heart, cardiac circulation and blood pressure management"},
+        {"name": "Dermatology", "description": "Skin, hair, nails, and allergic dermatology"},
+        {"name": "Pediatrics", "description": "Infant, child and adolescent health and development"},
+        {"name": "Orthopedics", "description": "Bones, joints, ligaments, tendons and musculoskeletal surgery"},
+        {"name": "ENT", "description": "Ear, nose, throat and head and neck conditions"},
+        {"name": "Neurology", "description": "Brain, spinal cord, nervous system and migraine care"},
+        {"name": "Gynecology", "description": "Women's reproductive health, maternity and pelvic care"},
+        {"name": "General Medicine", "description": "Comprehensive primary healthcare and chronic illness care"}
+    ]
+    await specialties_col.insert_many(specialties)
 
-        # 4. Slots for doc-1 (today & tomorrow)
-        times = [
-            ("09:00", "09:15"), ("09:15", "09:30"), ("09:30", "09:45"), ("09:45", "10:00"),
-            ("10:00", "10:15"), ("10:15", "10:30"), ("10:30", "10:45"), ("10:45", "11:00"),
-            ("16:00", "16:15"), ("16:15", "16:30"), ("16:30", "16:45"), ("16:45", "17:00")
-        ]
-        
-        # Today slots for doc-1
-        today_slot_ids = []
-        for i, (st, en) in enumerate(times):
-            sid = f"slot-doc1-today-{i+1}"
-            today_slot_ids.append(sid)
-            status = "booked" if i < 3 else "available"
-            cursor.execute(
-                "INSERT INTO slots (id, doctor_id, date, start, end, status) VALUES (?, ?, ?, ?, ?, ?)",
-                (sid, "doc-1", today_str, st, en, status)
-            )
+    # 3. 12 Doctors
+    doctors = [
+        {
+            "id": "doc-1",
+            "name": "Dr. Anura Bandara",
+            "specialty": "Cardiology",
+            "qualifications": ["MBBS (Colombo)", "MD (Cardiology)", "FRCP (UK)"],
+            "hospital_id": "hosp-1",
+            "fee": 3500.0,
+            "rating": 4.9,
+            "experience_years": 16,
+            "languages": ["English", "Sinhala"],
+            "bio": "Consultant Cardiologist with extensive expertise in interventional cardiology and cardiac care management.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-2",
+            "name": "Dr. Dilani Senanayake",
+            "specialty": "Pediatrics",
+            "qualifications": ["MBBS", "DCH", "MD (Pediatrics)", "MRCPCH"],
+            "hospital_id": "hosp-1",
+            "fee": 2800.0,
+            "rating": 4.8,
+            "experience_years": 12,
+            "languages": ["English", "Sinhala"],
+            "bio": "Senior Consultant Pediatrician specializing in neonatal care and developmental pediatrics.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-3",
+            "name": "Dr. Rohan Wickramasinghe",
+            "specialty": "Neurology",
+            "qualifications": ["MBBS", "MD (Neurology)", "FRCP"],
+            "hospital_id": "hosp-2",
+            "fee": 4000.0,
+            "rating": 4.9,
+            "experience_years": 20,
+            "languages": ["English", "Sinhala", "Tamil"],
+            "bio": "Leading Neurologist specializing in neuro-muscular disorders and headache management.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-4",
+            "name": "Dr. Priyantha Fernando",
+            "specialty": "Orthopedics",
+            "qualifications": ["MBBS", "MS (Orthopedics)", "FRCS"],
+            "hospital_id": "hosp-3",
+            "fee": 3200.0,
+            "rating": 4.7,
+            "experience_years": 14,
+            "languages": ["English", "Sinhala"],
+            "bio": "Orthopedic and Arthroscopic Surgeon with focus on sports injuries and joint reconstruction.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-5",
+            "name": "Dr. Fatima Rizwan",
+            "specialty": "Dermatology",
+            "qualifications": ["MBBS", "MD (Dermatology)", "Dip. Derm (Glasgow)"],
+            "hospital_id": "hosp-4",
+            "fee": 2500.0,
+            "rating": 4.8,
+            "experience_years": 9,
+            "languages": ["English", "Tamil", "Sinhala"],
+            "bio": "Specialist Dermatologist focusing on clinical dermatology, cosmetic care, and skin allergies.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-6",
+            "name": "Dr. Janaka Perera",
+            "specialty": "ENT",
+            "qualifications": ["MBBS", "MS (ENT)", "DLO (London)"],
+            "hospital_id": "hosp-1",
+            "fee": 2200.0,
+            "rating": 4.6,
+            "experience_years": 11,
+            "languages": ["English", "Sinhala"],
+            "bio": "Consultant ENT Surgeon treating sinus disorders, hearing loss, and vocal pathology.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-7",
+            "name": "Dr. Sandhya Gunawardena",
+            "specialty": "Gynecology",
+            "qualifications": ["MBBS", "MD (Obs & Gyn)", "FRCOG (UK)"],
+            "hospital_id": "hosp-3",
+            "fee": 4500.0,
+            "rating": 4.9,
+            "experience_years": 18,
+            "languages": ["English", "Sinhala"],
+            "bio": "Senior Consultant Obstetrician and Gynecologist with expertise in high-risk pregnancies.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-8",
+            "name": "Dr. Chaminda Alwis",
+            "specialty": "General Medicine",
+            "qualifications": ["MBBS", "MD (Internal Medicine)"],
+            "hospital_id": "hosp-4",
+            "fee": 1500.0,
+            "rating": 4.7,
+            "experience_years": 8,
+            "languages": ["English", "Sinhala"],
+            "bio": "Consultant Physician dedicated to preventative healthcare and diabetes care.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-9",
+            "name": "Dr. Nishantha Silva",
+            "specialty": "Cardiology",
+            "qualifications": ["MBBS", "MD (Cardiology)", "FCCM"],
+            "hospital_id": "hosp-5",
+            "fee": 3800.0,
+            "rating": 4.8,
+            "experience_years": 15,
+            "languages": ["English", "Sinhala"],
+            "bio": "Senior Consultant Cardiologist serving Central Province patients in echocardiography and arrhythmia.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-10",
+            "name": "Dr. Kanthi De Silva",
+            "specialty": "Pediatrics",
+            "qualifications": ["MBBS", "MD (Pediatrics)"],
+            "hospital_id": "hosp-2",
+            "fee": 2600.0,
+            "rating": 4.7,
+            "experience_years": 10,
+            "languages": ["English", "Sinhala"],
+            "bio": "Consultant Pediatrician with focus on childhood asthma and pediatric infectious diseases.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-11",
+            "name": "Dr. Mahesan Sivanathan",
+            "specialty": "Orthopedics",
+            "qualifications": ["MBBS", "FRCS (Orth)", "MS"],
+            "hospital_id": "hosp-1",
+            "fee": 3400.0,
+            "rating": 4.9,
+            "experience_years": 17,
+            "languages": ["English", "Tamil", "Sinhala"],
+            "bio": "Consultant Spine and Joint Surgeon providing robotic joint replacements.",
+            "available_today": True,
+            "active": True
+        },
+        {
+            "id": "doc-12",
+            "name": "Dr. Niluka Jayasinghe",
+            "specialty": "Dermatology",
+            "qualifications": ["MBBS", "MD (Dermatology)"],
+            "hospital_id": "hosp-5",
+            "fee": 2700.0,
+            "rating": 4.8,
+            "experience_years": 9,
+            "languages": ["English", "Sinhala"],
+            "bio": "Consultant Dermatologist in Kandy specializing in pediatric eczema and acne treatment.",
+            "available_today": True,
+            "active": True
+        }
+    ]
+    await doctors_col.insert_many(doctors)
 
-        # Tomorrow slots for doc-1
-        for i, (st, en) in enumerate(times):
-            sid = f"slot-doc1-tomo-{i+1}"
-            cursor.execute(
-                "INSERT INTO slots (id, doctor_id, date, start, end, status) VALUES (?, ?, ?, ?, ?, ?)",
-                (sid, "doc-1", tomorrow_str, st, en, "available")
-            )
+    # 4. Users (Demo Accounts: Demo@1234)
+    demo_hash = get_password_hash("Demo@1234")
+    now_iso = datetime.now(timezone.utc).isoformat()
+    users = [
+        {"id": "usr-patient", "name": "Kamal Perera", "email": "patient@demo.com", "password_hash": demo_hash, "role": "patient", "hospital_id": None, "doctor_id": None, "phone": "+94771234567", "disabled": False, "created_at": now_iso},
+        {"id": "usr-doctor", "name": "Dr. Anura Bandara", "email": "doctor@demo.com", "password_hash": demo_hash, "role": "doctor", "hospital_id": "hosp-1", "doctor_id": "doc-1", "phone": "+94772345678", "disabled": False, "created_at": now_iso},
+        {"id": "usr-hospital", "name": "Asiri Hospital Administrator", "email": "hospital@demo.com", "password_hash": demo_hash, "role": "hospital_admin", "hospital_id": "hosp-1", "doctor_id": None, "phone": "+94114665599", "disabled": False, "created_at": now_iso},
+        {"id": "usr-super", "name": "Super Administrator", "email": "super@demo.com", "password_hash": demo_hash, "role": "super_admin", "hospital_id": None, "doctor_id": None, "phone": "+94110000000", "disabled": False, "created_at": now_iso},
+        {"id": "usr-patient-2", "name": "Nimal Silva", "email": "nimal@example.com", "password_hash": demo_hash, "role": "patient", "hospital_id": None, "doctor_id": None, "phone": "+94773456789", "disabled": False, "created_at": now_iso},
+        {"id": "usr-patient-3", "name": "Sunil Jayaweera", "email": "sunil@example.com", "password_hash": demo_hash, "role": "patient", "hospital_id": None, "doctor_id": None, "phone": "+94774567890", "disabled": False, "created_at": now_iso}
+    ]
+    await users_col.insert_many(users)
 
-        # Slots for doc-2, doc-3, doc-4, doc-5
-        for doc_id in ["doc-2", "doc-3", "doc-4", "doc-5"]:
-            for i, (st, en) in enumerate(times[:6]):
-                sid = f"slot-{doc_id}-today-{i+1}"
-                cursor.execute(
-                    "INSERT INTO slots (id, doctor_id, date, start, end, status) VALUES (?, ?, ?, ?, ?, ?)",
-                    (sid, doc_id, today_str, st, en, "available")
-                )
+    # 5. Slots for today, tomorrow, day+2, day+3
+    # Morning: 09:00 - 11:30 (30-min slots)
+    # Afternoon: 14:00 - 16:00
+    # Evening: 16:30 - 18:30
+    slots_to_insert = []
+    slot_times = [
+        ("09:00", "09:30"), ("09:30", "10:00"), ("10:00", "10:30"), ("10:30", "11:00"),
+        ("14:00", "14:30"), ("14:30", "15:00"), ("16:30", "17:00"), ("17:00", "17:30")
+    ]
 
-        # 5. Appointments for today (including demo patient)
+    dates = [today_str, tomo_str, day2_str, day3_str]
+
+    for d_idx, date_val in enumerate(dates):
+        for doc in doctors:
+            doc_id = doc["id"]
+            for s_idx, (st, en) in enumerate(slot_times):
+                sid = f"slot-{doc_id}-{date_val}-{s_idx+1}"
+                # For doc-1 today: first 3 slots are booked
+                if doc_id == "doc-1" and date_val == today_str and s_idx < 3:
+                    st_status = "booked"
+                # Keep most other slots available so search queries always succeed
+                elif (d_idx + s_idx) % 7 == 0 and not (doc_id == "doc-1" and date_val == tomo_str):
+                    st_status = "booked"
+                else:
+                    st_status = "available"
+
+                slots_to_insert.append({
+                    "id": sid,
+                    "doctor_id": doc_id,
+                    "date": date_val,
+                    "start": st,
+                    "end": en,
+                    "status": st_status,
+                    "created_at": now_iso
+                })
+
+    await slots_col.insert_many(slots_to_insert)
+
+    # 6. Appointments for today (including demo patient)
+    doc1_slot1 = f"slot-doc-1-{today_str}-1"
+    doc1_slot2 = f"slot-doc-1-{today_str}-2"
+    doc1_slot3 = f"slot-doc-1-{today_str}-3"
+    doc3_tomo_slot1 = f"slot-doc-3-{tomo_str}-1"
+
+    appts = [
         # Appointment 1: patient-2 (in_consultation)
-        cursor.execute("""
-            INSERT INTO appointments 
-            (id, token_no, patient_id, patient_name, doctor_id, hospital_id, slot_id, date, start, end, status, fee, booked_for, queue_position, est_wait_min, delay_min)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            "appt-today-1", 1, "usr-patient-2", "Nimal Silva", "doc-1", "hosp-1", today_slot_ids[0],
-            today_str, "09:00", "09:15", "in_consultation", 3500.0, json.dumps({"type": "self"}), 1, 0, 0
-        ))
-
+        {
+            "id": "appt-today-1",
+            "token_no": 1,
+            "patient_id": "usr-patient-2",
+            "patient_name": "Nimal Silva",
+            "doctor": {"id": "doc-1", "name": "Dr. Anura Bandara", "specialty": "Cardiology"},
+            "hospital": {"id": "hosp-1", "name": "Asiri Central Hospital"},
+            "slot_id": doc1_slot1,
+            "date": today_str,
+            "start": "09:00",
+            "end": "09:30",
+            "status": "in_consultation",
+            "fee": 3500.0,
+            "booked_for": {"type": "self"},
+            "queue": {"position": 1, "est_wait_min": 0},
+            "queue_position": 1,
+            "est_wait_min": 0,
+            "delay_min": 0,
+            "expected_time": "09:00",
+            "created_at": now_iso
+        },
         # Appointment 2: patient-3 (waiting)
-        cursor.execute("""
-            INSERT INTO appointments 
-            (id, token_no, patient_id, patient_name, doctor_id, hospital_id, slot_id, date, start, end, status, fee, booked_for, queue_position, est_wait_min, delay_min)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            "appt-today-2", 2, "usr-patient-3", "Sunil Jayaweera", "doc-1", "hosp-1", today_slot_ids[1],
-            today_str, "09:15", "09:30", "waiting", 3500.0, json.dumps({"type": "self"}), 2, 15, 0
-        ))
-
+        {
+            "id": "appt-today-2",
+            "token_no": 2,
+            "patient_id": "usr-patient-3",
+            "patient_name": "Sunil Jayaweera",
+            "doctor": {"id": "doc-1", "name": "Dr. Anura Bandara", "specialty": "Cardiology"},
+            "hospital": {"id": "hosp-1", "name": "Asiri Central Hospital"},
+            "slot_id": doc1_slot2,
+            "date": today_str,
+            "start": "09:30",
+            "end": "10:00",
+            "status": "waiting",
+            "fee": 3500.0,
+            "booked_for": {"type": "self"},
+            "queue": {"position": 1, "est_wait_min": 15},
+            "queue_position": 1,
+            "est_wait_min": 15,
+            "delay_min": 0,
+            "expected_time": "09:30",
+            "created_at": now_iso
+        },
         # Appointment 3: demo patient Kamal Perera (waiting)
-        cursor.execute("""
-            INSERT INTO appointments 
-            (id, token_no, patient_id, patient_name, doctor_id, hospital_id, slot_id, date, start, end, status, fee, booked_for, queue_position, est_wait_min, delay_min)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            "appt-today-3", 3, "usr-patient", "Kamal Perera", "doc-1", "hosp-1", today_slot_ids[2],
-            today_str, "09:30", "09:45", "waiting", 3500.0, json.dumps({"type": "self"}), 3, 30, 0
-        ))
+        {
+            "id": "appt-today-3",
+            "token_no": 3,
+            "patient_id": "usr-patient",
+            "patient_name": "Kamal Perera",
+            "doctor": {"id": "doc-1", "name": "Dr. Anura Bandara", "specialty": "Cardiology"},
+            "hospital": {"id": "hosp-1", "name": "Asiri Central Hospital"},
+            "slot_id": doc1_slot3,
+            "date": today_str,
+            "start": "10:00",
+            "end": "10:30",
+            "status": "waiting",
+            "fee": 3500.0,
+            "booked_for": {"type": "self"},
+            "queue": {"position": 2, "est_wait_min": 30},
+            "queue_position": 2,
+            "est_wait_min": 30,
+            "delay_min": 0,
+            "expected_time": "10:00",
+            "created_at": now_iso
+        },
+        # Past appointment for Kamal Perera (yesterday)
+        {
+            "id": "appt-past-1",
+            "token_no": 5,
+            "patient_id": "usr-patient",
+            "patient_name": "Kamal Perera",
+            "doctor": {"id": "doc-2", "name": "Dr. Dilani Senanayake", "specialty": "Pediatrics"},
+            "hospital": {"id": "hosp-1", "name": "Asiri Central Hospital"},
+            "slot_id": "slot-past-1",
+            "date": yesterday_str,
+            "start": "10:00",
+            "end": "10:30",
+            "status": "completed",
+            "fee": 2800.0,
+            "booked_for": {"type": "self"},
+            "queue": {"position": 0, "est_wait_min": 0},
+            "queue_position": 0,
+            "est_wait_min": 0,
+            "delay_min": 0,
+            "expected_time": "10:00",
+            "created_at": now_iso
+        },
+        # Upcoming appointment for Kamal Perera (tomorrow)
+        {
+            "id": "appt-tomo-1",
+            "token_no": 1,
+            "patient_id": "usr-patient",
+            "patient_name": "Kamal Perera",
+            "doctor": {"id": "doc-3", "name": "Dr. Rohan Wickramasinghe", "specialty": "Neurology"},
+            "hospital": {"id": "hosp-2", "name": "Nawaloka Hospital"},
+            "slot_id": doc3_tomo_slot1,
+            "date": tomo_str,
+            "start": "09:00",
+            "end": "09:30",
+            "status": "waiting",
+            "fee": 4000.0,
+            "booked_for": {"type": "family", "family_member_id": "fam-1"},
+            "queue": {"position": 1, "est_wait_min": 0},
+            "queue_position": 1,
+            "est_wait_min": 0,
+            "delay_min": 0,
+            "expected_time": "09:00",
+            "created_at": now_iso
+        }
+    ]
+    await appts_col.insert_many(appts)
 
-        # Past appointment for Kamal Perera
-        cursor.execute("""
-            INSERT INTO appointments 
-            (id, token_no, patient_id, patient_name, doctor_id, hospital_id, slot_id, date, start, end, status, fee, booked_for, queue_position, est_wait_min, delay_min)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            "appt-past-1", 5, "usr-patient", "Kamal Perera", "doc-2", "hosp-1", "slot-past-1",
-            yesterday_str, "10:00", "10:15", "completed", 2800.0, json.dumps({"type": "self"}), 0, 0, 0
-        ))
+    # 7. Live Queue for doc-1 today
+    await queues_col.insert_one({
+        "doctor_id": "doc-1",
+        "date": today_str,
+        "current_token": 1,
+        "in_consultation_id": "appt-today-1",
+        "waiting_count": 2,
+        "delay_minutes": 0,
+        "avg_consult_minutes": 15.0,
+        "updated_at": now_iso
+    })
 
-        # Upcoming appointment for Kamal Perera tomorrow
-        cursor.execute("""
-            INSERT INTO appointments 
-            (id, token_no, patient_id, patient_name, doctor_id, hospital_id, slot_id, date, start, end, status, fee, booked_for, queue_position, est_wait_min, delay_min)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            "appt-tomo-1", 1, "usr-patient", "Kamal Perera", "doc-3", "hosp-2", "slot-doc3-tomo-1",
-            tomorrow_str, "11:00", "11:15", "waiting", 4000.0, json.dumps({"type": "family", "family_member_id": "fam-1"}), 1, 0, 0
-        ))
+    # 8. Doctor Sessions
+    await sessions_col.insert_one({
+        "doctor_id": "doc-1",
+        "state": "active",
+        "delay_minutes": 0,
+        "delay_reason": None,
+        "updated_at": now_iso
+    })
 
-        # 6. Family members for demo patient
-        cursor.execute("""
-            INSERT INTO family_members (id, patient_id, name, relation, dob)
-            VALUES (?, ?, ?, ?, ?)
-        """, ("fam-1", "usr-patient", "Sunethra Perera", "Mother", "1960-04-12"))
-        cursor.execute("""
-            INSERT INTO family_members (id, patient_id, name, relation, dob)
-            VALUES (?, ?, ?, ?, ?)
-        """, ("fam-2", "usr-patient", "Dineth Perera", "Son", "2015-08-20"))
+    # 9. Family members
+    await fam_col.insert_many([
+        {"id": "fam-1", "patient_id": "usr-patient", "name": "Sunethra Perera", "relation": "Mother", "dob": "1960-04-12"},
+        {"id": "fam-2", "patient_id": "usr-patient", "name": "Dineth Perera", "relation": "Son", "dob": "2015-08-20"}
+    ])
 
-        # 7. Notifications
-        cursor.execute("""
-            INSERT INTO notifications (id, user_id, title, message, type, is_read, payload)
-            VALUES (?, ?, ?, ?, ?, 0, ?)
-        """, (
-            "notif-1", "usr-patient", "Appointment Confirmed",
-            "Your appointment with Dr. Anura Bandara is confirmed for today at 09:30 AM (Token #3).",
-            "notification", json.dumps({"appointment_id": "appt-today-3", "doctor_id": "doc-1"})
-        ))
-        cursor.execute("""
-            INSERT INTO notifications (id, user_id, title, message, type, is_read, payload)
-            VALUES (?, ?, ?, ?, ?, 0, ?)
-        """, (
-            "notif-2", "usr-doctor", "Session Started",
-            "Today's consultation clinic is ready. 3 patients waiting in queue.",
-            "queue_update", json.dumps({"today_total": 3})
-        ))
+    # 10. Notifications
+    await notifs_col.insert_many([
+        {
+            "id": "notif-1",
+            "user_id": "usr-patient",
+            "title": "Appointment Confirmed",
+            "message": "Your appointment with Dr. Anura Bandara is confirmed for today at 10:00 AM (Token #3).",
+            "type": "notification",
+            "is_read": False,
+            "payload": {"appointment_id": "appt-today-3", "doctor_id": "doc-1"},
+            "created_at": now_iso
+        },
+        {
+            "id": "notif-2",
+            "user_id": "usr-doctor",
+            "title": "Clinic Session Active",
+            "message": "Today's clinic session is active. 3 patients rostered (1 in consultation, 2 waiting).",
+            "type": "queue_update",
+            "is_read": False,
+            "payload": {"today_total": 3, "waiting": 2},
+            "created_at": now_iso
+        }
+    ])
 
-        # 8. Doctor session state
-        cursor.execute("""
-            INSERT INTO doctor_sessions (doctor_id, state, delay_minutes, delay_reason)
-            VALUES (?, 'active', 0, NULL)
-        """, ("doc-1",))
+    # 11. Announcements
+    await ann_col.insert_many([
+        {
+            "id": "ann-1",
+            "hospital_id": "hosp-1",
+            "title": "Flu Vaccination Clinic Open",
+            "message": "Annual seasonal flu vaccinations are now available at the outpatient clinic on Level 2.",
+            "audience": "all",
+            "created_at": now_iso
+        },
+        {
+            "id": "ann-2",
+            "hospital_id": "hosp-1",
+            "title": "OPD Counter 4 Upgrade",
+            "message": "OPD Counter 4 is upgraded for faster electronic queuing and automated billing.",
+            "audience": "patient",
+            "created_at": now_iso
+        }
+    ])
 
-        # 9. Hospital Announcements
-        cursor.execute("""
-            INSERT INTO announcements (id, hospital_id, title, message, audience)
-            VALUES (?, ?, ?, ?, ?)
-        """, (
-            "ann-1", "hosp-1", "Flu Vaccination Clinic Open",
-            "Annual seasonal flu vaccinations are now available at the outpatient clinic on Level 2.",
-            "all"
-        ))
-        cursor.execute("""
-            INSERT INTO announcements (id, hospital_id, title, message, audience)
-            VALUES (?, ?, ?, ?, ?)
-        """, (
-            "ann-2", "hosp-1", "OPD Counter 4 Upgrade",
-            "OPD Counter 4 is upgraded for faster electronic queuing and payment processing.",
-            "patient"
-        ))
+    # 12. Audit logs & Agent runs
+    await audit_col.insert_many([
+        {"id": "aud-1", "actor": "super@demo.com", "action": "SYSTEM_INIT", "details": "Database initialized with baseline demo datasets", "timestamp": now_iso},
+        {"id": "aud-2", "actor": "hospital@demo.com", "action": "SCHEDULE_PUBLISH", "details": "Generated daily slot schedules for Cardiology & Pediatrics", "timestamp": now_iso}
+    ])
 
-        # 10. Audit logs
-        cursor.execute("""
-            INSERT INTO audit_logs (id, actor, action, details)
-            VALUES (?, ?, ?, ?)
-        """, ("aud-1", "super@demo.com", "SYSTEM_INIT", "Database initialized with baseline demo datasets"))
-        cursor.execute("""
-            INSERT INTO audit_logs (id, actor, action, details)
-            VALUES (?, ?, ?, ?)
-        """, ("aud-2", "hospital@demo.com", "SCHEDULE_PUBLISH", "Generated daily slot schedules for Cardiology & Pediatrics"))
+    await runs_col.insert_many([
+        {"id": "run-1", "conversation_id": "conv-demo-1", "user_id": "usr-patient", "agent": "TriageAgent", "tool": "symptom_analyzer", "status": "success", "ms": 240, "created_at": now_iso},
+        {"id": "run-2", "conversation_id": "conv-demo-1", "user_id": "usr-patient", "agent": "BookingAgent", "tool": "slot_finder", "status": "success", "ms": 185, "created_at": now_iso}
+    ])
 
-        # 11. Agent runs
-        cursor.execute("""
-            INSERT INTO agent_runs (id, conversation_id, user_id, agent, tool, status, ms)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, ("run-1", "conv-demo-1", "usr-patient", "TriageAgent", "symptom_analyzer", "success", 240))
-        cursor.execute("""
-            INSERT INTO agent_runs (id, conversation_id, user_id, agent, tool, status, ms)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, ("run-2", "conv-demo-1", "usr-patient", "BookingAgent", "slot_finder", "success", 185))
-
-        print("Seeding completed successfully!")
+    print("Seeding completed successfully!")
+    await close_mongo_connection()
 
 if __name__ == "__main__":
-    seed_database()
+    asyncio.run(seed_database())

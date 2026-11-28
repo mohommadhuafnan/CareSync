@@ -3,17 +3,18 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import {
   Phone,
-  Shield,
-  Sparkles,
+  Search,
+  FileText,
   ChevronDown,
   Menu,
   X,
-  ArrowRight,
-  User as UserIcon,
-  Search,
-  FileText,
-  Clock,
-  HeartPulse,
+  User,
+  CreditCard,
+  Building2,
+  Calendar,
+  ExternalLink,
+  Shield,
+  Stethoscope
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -21,8 +22,9 @@ export const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [networkDropdownOpen, setNetworkDropdownOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const asiriHospitals = [
+  const hospitals = [
     { name: 'Asiri Medical Hospital', location: 'Kirula Road, Colombo 05', phone: '+94 11 452 3300' },
     { name: 'Asiri Surgical Hospital', location: 'Narahenpita, Colombo 05', phone: '+94 11 452 4400' },
     { name: 'Asiri Central Hospital', location: 'Norris Canal Road, Colombo 10', phone: '+94 11 466 5500' },
@@ -32,222 +34,196 @@ export const Navbar: React.FC = () => {
     { name: 'Asiri Laboratories', location: 'Island-wide Collection Centers', phone: '+94 11 452 3355' },
   ];
 
-  const handlePortalRedirect = () => {
-    if (!user) return navigate('/login');
-    navigate(`/${user.role}`);
-  };
-
   return (
-    <header className="sticky top-0 z-50 w-full bg-white transition-all shadow-sm">
-      {/* 1. Asiri Health Official Top Bar */}
-      <div className="bg-[#002b4c] text-slate-200 text-xs py-1.5 px-4 sm:px-8 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-6">
-            {/* Asiri Network Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setNetworkDropdownOpen(!networkDropdownOpen)}
-                className="flex items-center gap-1.5 font-semibold text-white hover:text-amber-300 transition-colors py-0.5"
-              >
-                <span className="text-[11px] uppercase tracking-wider">Asiri Hospital Network</span>
-                <ChevronDown className="w-3.5 h-3.5 text-amber-300" />
-              </button>
+    <>
+      {/* 1. Dark Top Bar (Asiri Network & Payments) */}
+      <div className="w-full bg-[#002B4C] text-white text-xs py-1.5 px-4 sm:px-8 z-50 relative">
+        <div className="max-w-7xl mx-auto flex items-center justify-end gap-3 sm:gap-4">
+          <Link
+            to="/patient"
+            className="px-3.5 py-1 rounded-full bg-white text-[#002B4C] font-bold text-[11px] hover:bg-orange-50 transition-colors shadow-sm"
+          >
+            Online Payments
+          </Link>
 
-              {networkDropdownOpen && (
-                <div className="absolute left-0 mt-2 w-72 bg-white text-ink rounded-2xl shadow-2xl border border-orange-100 py-3 z-50 animate-in fade-in slide-in-from-top-2">
-                  <div className="px-4 py-1 text-[10px] font-extrabold text-muted uppercase tracking-wider border-b border-slate-100">
-                    6 Hospitals Across Sri Lanka
-                  </div>
-                  {asiriHospitals.map((h, i) => (
-                    <div
+          {/* Asiri Network Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setNetworkDropdownOpen(!networkDropdownOpen)}
+              className="flex items-center gap-1.5 font-bold text-white hover:text-amber-300 transition-colors py-1 px-2 text-[11px]"
+            >
+              <span>Asiri Network</span>
+              <Menu className="w-3.5 h-3.5 ml-0.5" />
+            </button>
+
+            {networkDropdownOpen && (
+              <div className="absolute right-0 mt-2 w-72 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 py-3 z-50">
+                <div className="px-4 py-1 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                  Six Hospitals & Laboratories Network
+                </div>
+                <div className="mt-2 divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                  {hospitals.map((h, i) => (
+                    <a
                       key={i}
-                      className="px-4 py-2 hover:bg-primary-tint cursor-pointer flex flex-col transition-colors border-b border-slate-50 last:border-b-0"
+                      href="#network"
                       onClick={() => setNetworkDropdownOpen(false)}
+                      className="block px-4 py-2 hover:bg-orange-50/60 transition-colors"
                     >
-                      <span className="text-xs font-bold text-ink hover:text-primary">{h.name}</span>
-                      <span className="text-[10px] text-muted">{h.location}</span>
-                    </div>
+                      <div className="font-bold text-xs text-[#002B4C]">{h.name}</div>
+                      <div className="text-[10px] text-slate-500">{h.location}</div>
+                    </a>
                   ))}
                 </div>
-              )}
-            </div>
-
-            <span className="hidden md:inline-block text-white/30">|</span>
-            <span className="hidden md:inline-block text-[11px] text-slate-300">
-              Online Payments • Diagnostic Reports • Tele-Consultations
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 sm:gap-5">
-            <span className="hidden lg:flex items-center gap-1 text-[11px] text-amber-300 font-semibold">
-              <Shield className="w-3.5 h-3.5" />
-              <span>PS-05 Reducing Hospital Waiting Times</span>
-            </span>
-
-            {/* Emergency 1313 button */}
-            <a
-              href="tel:1313"
-              className="flex items-center gap-1.5 bg-gradient-to-r from-red-600 to-primary text-white text-[11px] px-3 py-1 rounded-full font-bold shadow-sm hover:scale-105 active:scale-95 transition-all"
-            >
-              <Phone className="w-3 h-3 text-amber-200 animate-pulse" />
-              <span>Emergency: 1313</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Main Navigation Bar with Authentic Asiri Logo + CareSync AI */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-3 group">
-          <img
-            src="https://asirihealth.com/public/frontend/asiri_health/images/logo.png"
-            alt="Asiri Health"
-            className="h-10 sm:h-12 w-auto object-contain"
-          />
-          <div className="h-8 w-px bg-slate-200 hidden sm:block" />
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary to-amber-500 flex items-center justify-center text-white shadow-md shadow-orange-500/30 group-hover:scale-105 transition-transform">
-              <HeartPulse className="w-4 h-4" />
-            </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1">
-                <span className="font-heading font-extrabold text-base tracking-tight text-ink">CareSync</span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-primary text-white uppercase">AI</span>
               </div>
-              <span className="text-[9px] text-muted tracking-tight hidden sm:block">One Conversation Coordination</span>
-            </div>
-          </div>
-        </Link>
-
-        {/* Desktop Links */}
-        <nav className="hidden lg:flex items-center gap-7 text-xs font-bold text-slate-700 tracking-wide uppercase">
-          <Link to="/" className="text-primary hover:text-primary-deep transition-colors">
-            Home
-          </Link>
-          <a href="#doctor-search" className="hover:text-primary transition-colors">
-            Find Doctors
-          </a>
-          <a href="#agents" className="hover:text-primary transition-colors flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-primary" />
-            <span>AI Agents</span>
-          </a>
-          <a href="#features" className="hover:text-primary transition-colors">
-            Capabilities
-          </a>
-          <a href="#who-its-for" className="hover:text-primary transition-colors">
-            Portals
-          </a>
-          <Link
-            to="/patient/assistant"
-            className="px-3 py-1.5 rounded-full bg-primary-tint text-primary-deep font-extrabold border border-border-orange hover:bg-orange-100 transition-colors flex items-center gap-1"
-          >
-            <span>AI Assistant</span>
-          </Link>
-        </nav>
-
-        {/* Action Buttons */}
-        <div className="hidden lg:flex items-center gap-3">
-          {isAuthenticated && user ? (
-            <div className="flex items-center gap-2.5">
-              <button
-                onClick={handlePortalRedirect}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-white shadow-sm shadow-orange-500/25 hover:bg-primary-hover transition-all"
-              >
-                <UserIcon className="w-3.5 h-3.5" />
-                <span>My Portal ({user.role})</span>
-              </button>
-              <button
-                onClick={logout}
-                className="px-3 py-2 text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors"
-              >
-                Sign Out
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Link
-                to="/login"
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-primary hover:bg-slate-50 transition-colors"
-              >
-                Sign In
-              </Link>
-              <Link
-                to="/register"
-                className="flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-white shadow-md shadow-orange-500/25 hover:bg-primary-hover hover:scale-105 active:scale-95 transition-all"
-              >
-                <span>Get Started</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          )}
-        </div>
-
-        {/* Mobile menu trigger */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition-colors"
-        >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </div>
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 px-6 py-6 space-y-4 animate-in fade-in">
-          <nav className="flex flex-col space-y-3 font-semibold text-xs text-slate-700 uppercase tracking-wider">
-            <Link to="/" onClick={() => setMobileMenuOpen(false)} className="text-primary py-1">
-              Home
-            </Link>
-            <a href="#doctor-search" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-primary">
-              Find Doctors
-            </a>
-            <a href="#agents" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-primary">
-              AI Multi-Agents
-            </a>
-            <a href="#features" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-primary">
-              Features
-            </a>
-            <a href="#who-its-for" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-primary">
-              Portals
-            </a>
-            <Link to="/patient/assistant" onClick={() => setMobileMenuOpen(false)} className="text-primary font-bold py-1">
-              AI Health Assistant
-            </Link>
-          </nav>
-
-          <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
-            {isAuthenticated && user ? (
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handlePortalRedirect();
-                }}
-                className="w-full py-2.5 rounded-xl font-bold bg-primary text-white text-xs"
-              >
-                Open {user.role} Portal
-              </button>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-2.5 rounded-xl font-bold text-slate-700 border border-slate-200 text-xs text-center"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-2.5 rounded-xl font-bold bg-primary text-white text-xs text-center shadow-md shadow-orange-500/25"
-                >
-                  Register
-                </Link>
-              </>
             )}
           </div>
         </div>
-      )}
-    </header>
+      </div>
+
+      {/* 2. Main White Floating Header Card */}
+      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md shadow-md border-b border-slate-100 transition-all">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3">
+          {/* Top Row: Logo, Phone, Lab Reports, Search, Appointments CTA */}
+          <div className="flex items-center justify-between gap-4">
+            {/* Logo */}
+            <Link to="/" className="flex items-center gap-3 shrink-0">
+              {/* Asiri Geometric Vertical Bars Emblem */}
+              <div className="w-10 h-10 flex items-center justify-center">
+                <svg viewBox="0 0 48 48" className="w-9 h-9 text-[#F97316]" fill="currentColor">
+                  {/* Central vertical bars */}
+                  <rect x="20" y="8" width="4" height="28" rx="2" fill="#F97316" />
+                  <rect x="12" y="14" width="4" height="22" rx="2" fill="#F97316" />
+                  <rect x="28" y="14" width="4" height="22" rx="2" fill="#F97316" />
+                  <rect x="4" y="20" width="4" height="16" rx="2" fill="#002B4C" />
+                  <rect x="36" y="20" width="4" height="16" rx="2" fill="#002B4C" />
+                  <path d="M4 36 L20 42 L24 42 L40 36 L40 40 L24 46 L20 46 L4 40 Z" fill="#F97316" />
+                </svg>
+              </div>
+              <div className="flex flex-col">
+                <div className="font-extrabold text-xl sm:text-2xl tracking-tighter text-[#002B4C] leading-none flex items-center gap-1.5">
+                  <span>ASIRI</span>
+                  <span className="text-[#F97316]">HEALTH</span>
+                </div>
+                <span className="text-[9px] font-bold text-slate-400 tracking-[0.2em] uppercase mt-0.5">
+                  LIVE MORE • CARESYNC AI
+                </span>
+              </div>
+            </Link>
+
+            {/* Middle Controls (Desktop) */}
+            <div className="hidden lg:flex items-center gap-6 text-xs text-slate-700">
+              {/* Hotline */}
+              <a
+                href="tel:1313"
+                className="flex items-center gap-2 font-bold text-slate-800 hover:text-[#F97316] transition-colors"
+              >
+                <div className="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-[10px] font-black">
+                  24/7
+                </div>
+                <span className="text-sm font-extrabold text-red-600">1313</span>
+              </a>
+
+              {/* Lab Reports */}
+              <a
+                href="#online-services"
+                className="flex items-center gap-1.5 font-bold hover:text-[#F97316] transition-colors text-[11px] tracking-wide uppercase text-slate-700"
+              >
+                <FileText className="w-4 h-4 text-[#F97316]" />
+                <span>DOWNLOAD LAB REPORTS</span>
+              </a>
+
+              {/* Search Bar */}
+              <div className="relative w-56">
+                <input
+                  type="text"
+                  placeholder="Search Here..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-3 pr-8 py-1.5 rounded-full border border-slate-300 text-xs focus:outline-none focus:border-[#F97316] bg-slate-50/50"
+                />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5" />
+              </div>
+            </div>
+
+            {/* Doctor Appointments Pill Button */}
+            <div className="flex items-center gap-3">
+              <Link
+                to="/patient/assistant"
+                className="px-4 sm:px-6 py-2 rounded-full font-bold text-xs sm:text-sm text-white bg-[#6366F1] hover:bg-[#4F46E5] shadow-md shadow-indigo-500/20 transition-all flex items-center gap-2 hover:scale-105 active:scale-95"
+              >
+                <Stethoscope className="w-4 h-4" />
+                <span className="tracking-wide uppercase">DOCTOR APPOINTMENTS</span>
+              </Link>
+
+              {/* Mobile Menu Button */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
+              >
+                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom Submenu Navigation Row */}
+          <nav className="hidden lg:flex items-center gap-7 pt-3 mt-2 border-t border-slate-100 text-[13px] font-semibold text-slate-700">
+            <Link to="/" className="text-[#F97316] font-bold hover:text-[#EA580C] transition-colors">
+              Home
+            </Link>
+            <a href="#network" className="hover:text-[#F97316] flex items-center gap-1 transition-colors">
+              <span>Centres of Excellence</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </a>
+            <a href="#online-services" className="hover:text-[#F97316] flex items-center gap-1 transition-colors">
+              <span>Services</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </a>
+            <a href="#network" className="hover:text-[#F97316] transition-colors">
+              Cancer Care
+            </a>
+            <a href="#network" className="hover:text-[#F97316] transition-colors">
+              IVF & Fertility
+            </a>
+            <a href="#network" className="hover:text-[#F97316] transition-colors">
+              Asiri International Health Center
+            </a>
+            <a href="#quality-data" className="hover:text-[#F97316] flex items-center gap-1 transition-colors">
+              <span>Health Screening</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </a>
+            <a href="#network" className="hover:text-[#F97316] flex items-center gap-1 transition-colors">
+              <span>Asiri Group</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </a>
+            <a href="#stories" className="hover:text-[#F97316] flex items-center gap-1 transition-colors">
+              <span>Careers</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </a>
+          </nav>
+        </div>
+
+        {/* Mobile Flyout Menu */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-slate-200 bg-white px-6 py-4 space-y-3">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <span className="font-bold text-xs text-red-600 flex items-center gap-1.5">
+                <Phone className="w-4 h-4" /> 24/7 Hotline: 1313
+              </span>
+              <Link to="/login" className="text-xs font-bold text-primary">
+                Patient Portal
+              </Link>
+            </div>
+            <div className="flex flex-col space-y-2 text-sm font-semibold text-slate-700">
+              <Link to="/" onClick={() => setMobileMenuOpen(false)} className="text-[#F97316]">Home</Link>
+              <a href="#network" onClick={() => setMobileMenuOpen(false)}>Centres of Excellence</a>
+              <a href="#online-services" onClick={() => setMobileMenuOpen(false)}>Services</a>
+              <a href="#quality-data" onClick={() => setMobileMenuOpen(false)}>Quality Data</a>
+              <a href="#why-choose-us" onClick={() => setMobileMenuOpen(false)}>Why Choose Us</a>
+              <a href="#stories" onClick={() => setMobileMenuOpen(false)}>Inspiring Stories</a>
+            </div>
+          </div>
+        )}
+      </header>
+    </>
   );
 };
