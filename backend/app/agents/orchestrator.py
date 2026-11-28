@@ -100,8 +100,12 @@ async def extract_entities_with_llm_or_fallback(
     
     # 2. Attempt Gemini structured extraction if API key configured
     if settings.GEMINI_API_KEY:
-        primary_model = "gemini-flash-lite-latest"
-        candidates = [primary_model, "gemini-flash-latest", "gemini-pro-latest"]
+        candidates = []
+        if model_override:
+            candidates.append(model_override)
+        for m in ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-pro-latest", "gemini-3.8-flash"]:
+            if m not in candidates:
+                candidates.append(m)
 
         today_str = date.today().isoformat()
         prompt = (
@@ -127,7 +131,8 @@ async def extract_entities_with_llm_or_fallback(
         for cand in candidates:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{cand}:generateContent?key={settings.GEMINI_API_KEY}"
             try:
-                async with httpx.AsyncClient(timeout=2.5) as client:
+                cand_timeout = 4.5 if "3.8" in cand else 3.0
+                async with httpx.AsyncClient(timeout=cand_timeout) as client:
                     res = await client.post(
                         url,
                         headers={"Content-Type": "application/json"},
@@ -147,6 +152,9 @@ async def extract_entities_with_llm_or_fallback(
                     elif res.status_code == 429:
                         logger.warning(f"Gemini model {cand} reached quota limit (429), trying fallback...")
                         continue
+                    else:
+                        logger.warning(f"Gemini extraction HTTP {res.status_code} on {cand}, trying fallback...")
+                        continue
             except Exception as e:
                 logger.warning(f"Gemini extraction error on {cand}: {e}")
                 continue
@@ -161,7 +169,10 @@ def is_patient_inquiry(message: str) -> bool:
     booking_commands = [
         "book appointment", "book slot", "book a slot", "book doctor", "book with",
         "i want to book", "i need to book", "schedule an appointment", "schedule consultation",
-        "reserve slot", "reserve appointment", "select slot", "confirm booking"
+        "reserve slot", "reserve appointment", "select slot", "confirm booking",
+        "see a doctor", "i need to see a doctor", "need to see a doctor", "find a doctor",
+        "need a doctor", "want a doctor", "i need a doctor", "doctor please", "consult a doctor",
+        "i want to see a doctor", "consult with a doctor", "channel a doctor", "doctor channeling"
     ]
     if any(cmd in msg for cmd in booking_commands):
         return False
@@ -243,7 +254,6 @@ async def handle_patient_inquiry(
     model_used = "rules"
     
     if settings.GEMINI_API_KEY:
-        primary_model = "gemini-flash-lite-latest"
         prompt = (
             f"You are CareSync AI, the patient concierge and clinical navigation assistant for Medora Central Hospital, Colombo.\n"
             f"You are answering patient: {patient_name} (ID: {user_id}).\n\n"
@@ -265,7 +275,12 @@ async def handle_patient_inquiry(
             f"5. Answer in the patient's language ({'Sinhala' if lang=='si' else 'Tamil' if lang=='ta' else 'English'}). Be empathetic, concise, and clinically sound."
         )
         
-        candidates = [primary_model, "gemini-flash-latest", "gemini-pro-latest"]
+        candidates = []
+        if model_override:
+            candidates.append(model_override)
+        for m in ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-pro-latest", "gemini-3.8-flash"]:
+            if m not in candidates:
+                candidates.append(m)
         for cand in candidates:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{cand}:generateContent?key={settings.GEMINI_API_KEY}"
             try:
@@ -479,7 +494,8 @@ async def process_conversational_chat(
         )
 
     # 2.5 PATIENT INQUIRY & QUESTION ANSWERING (Grounded in Patient Context)
-    if is_patient_inquiry(message):
+    is_selecting_option = session.get("stage") == "options" and not ("?" in message or any(q in message.lower() for q in ["who", "what", "when", "where", "how", "why", "is there", "tell me"]))
+    if not is_selecting_option and is_patient_inquiry(message):
         inquiry_resp = await handle_patient_inquiry(
             message=message,
             current_user=current_user,

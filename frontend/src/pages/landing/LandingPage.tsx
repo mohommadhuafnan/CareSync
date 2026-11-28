@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { HeroSlider } from '@/components/landing/HeroSlider';
+import { DoctorSearchBar } from '@/components/landing/DoctorSearchBar';
 import { FeaturesGrid } from '@/components/landing/FeaturesGrid';
 import { HowItWorks } from '@/components/landing/HowItWorks';
 import { MultiAgentSection } from '@/components/landing/MultiAgentSection';
@@ -183,6 +185,35 @@ export const LandingPage: React.FC = () => {
       <Navbar />
 
       <main className="flex-1">
+        {/* 1. HERO SLIDER WITH MOCK AI CHAT & ANIMATED STATS */}
+        <HeroSlider />
+
+        {/* 2. FLOATING DOCTOR SEARCH & QUEUE RESERVATION BAR */}
+        <DoctorSearchBar />
+
+        {/* 3. KEY PLATFORM STATS STRIP */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-8 mt-12 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { label: 'Shorter Hospital Waits', value: '60%', sub: 'Targeted PS-05 Reduction' },
+              { label: 'AI Health Assistant', value: '24/7', sub: 'Instant Triage & Coordination' },
+              { label: 'Autonomous Agents', value: '7 Agents', sub: 'Sub-100ms Orchestration' },
+              { label: 'Synchronized Portals', value: '4 Portals', sub: 'Patients, Doctors & Staff' },
+            ].map((stat, i) => (
+              <div
+                key={i}
+                className="bg-white p-6 rounded-3xl shadow-card border border-teal-100/80 flex flex-col items-center justify-center text-center hover:scale-[1.02] transition-transform"
+              >
+                <span className="text-3xl sm:text-4xl font-black font-heading text-primary-deep">
+                  {stat.value}
+                </span>
+                <span className="text-xs font-bold text-ink mt-1.5">{stat.label}</span>
+                <span className="text-[11px] text-muted">{stat.sub}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* SECTION 2: 8 FEATURES GRID */}
         <FeaturesGrid />
 
