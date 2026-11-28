@@ -26,32 +26,21 @@ export default {
           light: '#9CA3AF',
           dark: '#4B5563',
         },
-        success: {
-          DEFAULT: '#16A34A',
-          soft: '#DCFCE7',
-        },
-        warning: {
-          DEFAULT: '#F59E0B',
-          soft: '#FEF3C7',
-        },
-        danger: {
-          DEFAULT: '#DC2626',
-          soft: '#FEE2E2',
-        },
-        info: {
-          DEFAULT: '#0EA5E9',
-          soft: '#E0F2FE',
-        },
-        // Asiri hospital network specific accents
+        // Authentic Asiri Health Brand Colors
         asiri: {
-          blue: '#0D3B66',
-          cyan: '#00A896',
-          navy: '#071E3D',
+          navy: '#002b4c',
+          navyDark: '#071E3D',
+          teal: '#3fbcb9',
+          tealHover: '#47ccc8',
+          purple: '#8393ca',
+          purpleHover: '#7282b8',
+          pink: '#ea4b66',
         }
       },
       fontFamily: {
-        heading: ['"Plus Jakarta Sans"', 'sans-serif'],
-        sans: ['"Inter"', 'sans-serif'],
+        niramit: ['"Niramit"', 'sans-serif'],
+        heading: ['"Niramit"', '"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['"Niramit"', '"Inter"', 'sans-serif'],
         body: ['"Inter"', 'sans-serif'],
       },
       borderRadius: {
@@ -60,19 +49,7 @@ export default {
         '3xl': '1.75rem',
       },
       boxShadow: {
-        'orange-soft': '0 10px 25px -5px rgba(249, 115, 22, 0.12), 0 8px 10px -6px rgba(249, 115, 22, 0.08)',
-        'orange-glow': '0 0 20px rgba(249, 115, 22, 0.35)',
-        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03)',
-      },
-      animation: {
-        'pulse-subtle': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float': 'float 6s ease-in-out infinite',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        }
+        'asiri': '0 4px 20px -2px rgba(0, 0, 0, 0.1), 0 2px 6px -1px rgba(0, 0, 0, 0.06)',
       }
     },
   },

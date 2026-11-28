@@ -84,6 +84,7 @@ def get_notifications_collection(): return get_collection("notifications")
 def get_announcements_collection(): return get_collection("announcements")
 def get_conversations_collection(): return get_collection("conversations")
 def get_pending_actions_collection(): return get_collection("pending_actions")
+def get_booking_sessions_collection(): return get_collection("booking_sessions")
 def get_waiting_list_collection(): return get_collection("waiting_list")
 def get_family_members_collection(): return get_collection("family_members")
 def get_audit_logs_collection(): return get_collection("audit_logs")
@@ -104,7 +105,6 @@ async def init_indexes():
     # 3. appointments: patient_id, date index
     await db.appointments.create_index([("patient_id", 1), ("date", 1)])
     await db.appointments.create_index([("doctor_id", 1), ("date", 1), ("status", 1)])
-    # Unique constraint so one slot can never have two active appointments (waiting or in_consultation)
     try:
         await db.appointments.create_index(
             [("slot_id", 1)],
@@ -119,14 +119,18 @@ async def init_indexes():
     await db.pending_actions.create_index("created_at", expireAfterSeconds=900)
     await db.pending_actions.create_index([("action_id", 1), ("user_id", 1)])
 
-    # 5. queues: doctor_id and date
+    # 5. booking_sessions: TTL index (30 minutes = 1800 seconds)
+    await db.booking_sessions.create_index("updated_at", expireAfterSeconds=1800)
+    await db.booking_sessions.create_index([("conversation_id", 1), ("user_id", 1)])
+
+    # 6. queues: doctor_id and date
     await db.queues.create_index([("doctor_id", 1), ("date", 1)], unique=True)
 
-    # 6. notifications: user_id and created_at
+    # 7. notifications: user_id and created_at
     await db.notifications.create_index([("user_id", 1), ("created_at", -1)])
 
-    # 7. audit_logs and agent_runs: timestamp
-    await db.audit_logs.create_index("timestamp", expireAfterSeconds=60*60*24*30) # 30 days
+    # 8. audit_logs and agent_runs: timestamp
+    await db.audit_logs.create_index("timestamp", expireAfterSeconds=60*60*24*30)
     await db.agent_runs.create_index("created_at")
 
     logger.info("All collection indexes verified successfully.")

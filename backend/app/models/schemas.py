@@ -25,7 +25,7 @@ class LoginResponse(BaseModel):
     token: str
     user: UserResponse
 
-# PUBLIC SCHEMAS
+# PUBLIC CATALOG SCHEMAS
 class HospitalSummary(BaseModel):
     id: str
     name: str
@@ -67,9 +67,9 @@ class SlotItem(BaseModel):
     date: str
     start: str
     end: str
-    status: Literal["available", "booked", "blocked"]
+    status: Literal["available", "booked", "blocked", "held"]
 
-# PATIENT SCHEMAS
+# PATIENT CARE & APPOINTMENT SCHEMAS
 class QuotationItem(BaseModel):
     label: str
     amount: Optional[float] = None
@@ -85,6 +85,7 @@ class QuotationResponse(BaseModel):
 class BookedFor(BaseModel):
     type: Literal["self", "family"] = "self"
     family_member_id: Optional[str] = None
+    consent: Optional[bool] = True
 
 class AppointmentCreateRequest(BaseModel):
     doctor_id: str
@@ -256,7 +257,7 @@ class SuperUserUpdate(BaseModel):
     role: Optional[str] = None
     disabled: Optional[bool] = None
 
-# AI SCHEMAS
+# AI & CONVERSATIONAL BOOKING SCHEMAS
 class AgentTraceItem(BaseModel):
     agent: str
     tool: Optional[str] = None
@@ -264,7 +265,7 @@ class AgentTraceItem(BaseModel):
     ms: int
 
 class AICard(BaseModel):
-    type: Literal["doctor", "slot", "quote", "referral"]
+    type: Literal["doctor", "slot", "quote", "referral", "summary"]
     data: Dict[str, Any]
 
 class PendingAction(BaseModel):
@@ -272,6 +273,29 @@ class PendingAction(BaseModel):
     type: Literal["book", "cancel", "reschedule"]
     summary: str
     payload: Dict[str, Any]
+
+BookingSessionStage = Literal["collecting", "options", "quote", "awaiting_confirmation", "booked", "cancelled"]
+
+class BookingSessionCollected(BaseModel):
+    specialty: Optional[str] = None
+    hospital_id: Optional[str] = None
+    doctor_id: Optional[str] = None
+    date: Optional[str] = None
+    period: Optional[str] = None
+    slot_id: Optional[str] = None
+    booked_for: Optional[Dict[str, Any]] = None
+    patient_name: Optional[str] = None
+    phone: Optional[str] = None
+    reason: Optional[str] = None
+    language: Optional[Literal["en", "si", "ta"]] = "en"
+    quote_acknowledged: Optional[bool] = False
+
+class BookingSession(BaseModel):
+    id: str
+    stage: BookingSessionStage
+    collected: BookingSessionCollected
+    missing: List[str]
+    progress: int
 
 class AIChatRequest(BaseModel):
     message: str
@@ -281,13 +305,25 @@ class AIChatRequest(BaseModel):
 class AIChatResponse(BaseModel):
     conversation_id: str
     reply: str
-    agent_trace: List[AgentTraceItem]
     cards: List[AICard]
+    quick_replies: List[str]
+    booking_session: Optional[BookingSession] = None
     pending_action: Optional[PendingAction] = None
+    agent_trace: List[AgentTraceItem]
 
 class AIConfirmRequest(BaseModel):
     action_id: str
     approve: bool
+
+class AIConfirmResponse(BaseModel):
+    appointment: Optional[AppointmentObject] = None
+    instructions: List[str] = []
+    notification_id: Optional[str] = None
+    booking_session: Optional[BookingSession] = None
+    message: Optional[str] = None
+
+class SessionResetRequest(BaseModel):
+    conversation_id: str
 
 class AIUploadResponse(BaseModel):
     suggested_specialty: str

@@ -20,6 +20,7 @@ from app.routers.auth import router as auth_router
 from app.routers.public import router as public_router
 from app.routers.appointments import router as appointments_router
 from app.routers.notifications import router as notifications_router
+from app.routers.ai import router as ai_router
 from app.routers.ws import router as ws_router
 
 # Configure logging
@@ -203,6 +204,7 @@ api_router.include_router(auth_router)
 api_router.include_router(public_router)
 api_router.include_router(appointments_router)
 api_router.include_router(notifications_router)
+api_router.include_router(ai_router)
 
 # Mount API & WebSockets
 app.include_router(api_router)
