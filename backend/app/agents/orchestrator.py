@@ -284,7 +284,8 @@ async def handle_patient_inquiry(
         for cand in candidates:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{cand}:generateContent?key={settings.GEMINI_API_KEY}"
             try:
-                async with httpx.AsyncClient(timeout=4.0) as client:
+                cand_timeout = 5.0 if "3.8" in cand else 4.0
+                async with httpx.AsyncClient(timeout=cand_timeout) as client:
                     res = await client.post(
                         url,
                         headers={"Content-Type": "application/json"},
@@ -296,6 +297,9 @@ async def handle_patient_inquiry(
                             ai_reply = text_resp
                             model_used = cand
                             break
+                    else:
+                        logger.warning(f"Patient inquiry Gemini HTTP {res.status_code} on {cand}, trying fallback...")
+                        continue
             except Exception as e:
                 logger.warning(f"Patient inquiry Gemini call error on {cand}: {e}")
                 continue
